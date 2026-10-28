@@ -1,0 +1,66 @@
+# Amari Booth Portfolio Design System
+
+## Design principles
+
+1. **Human before polished.** Hand-drawn type and illustration carry personality; structured spacing and generous line height keep content usable.
+2. **Monochrome with purpose.** Hierarchy comes from value, scale, shape, and space rather than decorative color.
+3. **Bold silhouette, quiet detail.** Large headings and organic artwork lead; controls and supporting copy remain restrained.
+4. **Accessible by default.** Body text uses generous sizing and line height, keyboard focus is visible, targets are at least 44px, and motion respects reduced-motion preferences.
+
+## Color
+
+| Role | Token | Value | Use |
+| --- | --- | --- | --- |
+| Ink / primary | `--color-ink` | `#FFFFFF` | Headings, primary text, strong borders |
+| Canvas / secondary | `--color-canvas` | `#0C0C0C` | Page background |
+| Surface / accent | `--color-surface` | `#1F1F1F` | Cards, image frames, organic panels |
+| Raised surface | `--color-surface-raised` | `#292929` | Hover and selected surfaces |
+| Muted | `--color-muted` | `#545454` | Inactive category labels |
+| Design board | `--color-board` | `#525252` | Design-system presentation only |
+
+Use semantic aliases (`--color-bg-page`, `--color-text-primary`, etc.) in product code. White on canvas is the default text pairing. Secondary text is reserved for metadata; muted text must not carry essential information.
+
+## Typography
+
+- **Universal typeface:** Just Me Again Down Here Regular. Use for headings, navigation, paragraphs, project descriptions, captions, email, and controls.
+- **Scale:** all paragraph and body text is 20px; supporting `xs` and `sm` sizes are reserved for non-paragraph metadata. Display text uses the fluid `display-ui`, `title-sm`, `title-md`, and `title-lg` tokens.
+- Body copy uses `--leading-body` (1.6). Display type uses `--leading-tight` or `--leading-heading`.
+- Keep long-form text at 18px or larger with `--leading-body` to preserve readability.
+
+## Spacing and layout
+
+The system uses a 4px base with named steps from `--space-1` (4px) to `--space-40` (160px). Prefer:
+
+- 8–12px for icon and inline gaps
+- 16–24px inside compact controls
+- 32–48px inside cards
+- 64–96px between related sections
+- 128–160px between major narrative sections
+
+Content is fluid up to `--content-max` (1440px); prose is limited to `--content-reading` (1000px). Two-column layouts stack below 760px.
+
+## Shape, borders, and elevation
+
+- `radius-sm` for utility controls, `radius-md` for small cards, `radius-lg` for project frames, `radius-xl` for showcase cards, and `radius-pill` for portraits/tabs.
+- Use 1px subtle dividers, 2px default control borders, 3px emphasis borders, and `border-frame` only for artwork/project image framing.
+- Prefer illustrated SVG containers over shadows. Use `shadow-md` only when an interactive surface must visibly lift.
+
+## Interaction
+
+- Default transitions use 200ms and `--ease-standard`.
+- Hover: raise a surface one value step and translate at most 4px.
+- Focus: retain a visible 3px white focus ring; never rely on color alone.
+- Active category: white label. Inactive category: muted label.
+- Minimum pointer target: 44 × 44px.
+
+## Core component patterns
+
+- **Primary navigation:** four equal-width text actions between vertical strokes.
+- **Work tabs:** three flexible organic surfaces; active text is white, inactive text is muted.
+- **Project card:** artwork and details in two columns; image uses the heavy charcoal frame. Stack on mobile.
+- **Gallery:** responsive wrapping flex layout that preserves original artwork aspect ratios.
+- **Footer/contact:** organic background artwork, direct email link, and social icon.
+
+## Usage rule
+
+New UI must consume semantic tokens from `src/design-system.css`. Add a token only when an existing semantic role cannot express the requirement; do not introduce isolated hex colors, arbitrary spacing, or one-off radii.

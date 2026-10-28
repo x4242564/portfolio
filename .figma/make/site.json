@@ -1,0 +1,10 @@
+{
+  "description": "A responsive prototype of the selected draft design, with contextual content and a clear layout that helps users explore the intended experience.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
