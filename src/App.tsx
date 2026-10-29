@@ -51,7 +51,7 @@ function Footer() {
         <p>Contact Me</p>
         <a href="mailto:amaridb10@gmail.com">amaridb10@gmail.com</a>
         <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram">
-          <img src={`${A}c95a8.svg`} alt="" />
+          <img src={`${A}instagram-icon.svg`} alt="" />
         </a>
       </div>
     </footer>
@@ -77,7 +77,7 @@ function WorkHero({ active, go }: { active: Exclude<View, 'home'>; go: (view: Vi
 }
 
 function LinkIcons({ links, className = '' }: { links: WorkLinks; className?: string }) {
-  const icons: Record<keyof WorkLinks, string> = { github: 'a2265.svg', website: '02ac1.svg', devpost: 'b113f.svg' }
+  const icons: Record<keyof WorkLinks, string> = { github: 'github-icon.svg', website: 'web-icon.svg', devpost: 'devpost-icon.svg' }
   const entries = Object.entries(links).filter((entry): entry is [keyof WorkLinks, string] => Boolean(entry[1]))
   if (!entries.length) return null
 
@@ -188,15 +188,15 @@ function Home({ go }: { go: (view: View) => void }) {
               <button onClick={() => go('programming')}>View <u>my work</u></button>
             </div>
           </div>
-          <img src={`${A}9e2cc.svg`} alt="Amari Booth monogram" className="monogram" />
+          <img src={`${A}42-monogram.svg`} alt="Amari Booth monogram" className="monogram" />
         </section>
       </header>
       <main className="home-main">
         <section className="about">
           <div className="portrait-column">
             <h2>who am i?</h2>
-            <img src={`${A}c59f2.png`} alt="Amari Booth" className="portrait" />
-            <p>me, Amari Booth <img src={`${A}c3677.svg`} alt="" /></p>
+            <img src={`${A}amaribooth.png`} alt="Amari Booth" className="portrait" />
+            <p>me, Amari Booth <img src={`${A}arrow.svg`} alt="" /></p>
           </div>
           <div className="about-copy">
             <p>I’m Amari Booth, a computer science student and multidisciplinary creator who enjoys turning rough ideas into thoughtful, useful experiences. My work moves between full-stack software, visual design, and illustration.</p>
@@ -221,9 +221,9 @@ function Home({ go }: { go: (view: View) => void }) {
         <section className="stack">
           <h2>this website<br />was made with:</h2>
           <div>
-            <img src={`${A}38976.svg`} alt="React" />
-            <img src={`${A}9a430.svg`} alt="Vercel" />
-            <img src={`${A}fbcca.svg`} alt="PostgreSQL" />
+            <img src={`${A}react-icon.svg`} alt="React" />
+            <img src={`${A}vercel-icon.svg`} alt="Vercel" />
+            <img src={`${A}postgresql-icon.svg`} alt="PostgreSQL" />
           </div>
         </section>
       </main>
