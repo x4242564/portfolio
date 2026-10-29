@@ -1,8 +1,9 @@
 @font-face {
-  font-family: 'Just Me Again Down Here:Regular';
-  src: url('https://static.figma.com/font/JustMeAgainDownHere_1') format('woff2');
+  font-family: 'Just Me Again Down Here';
+  src: url('/fonts/just-me-again-down-here.ttf') format('truetype');
   font-style: normal;
   font-weight: 400;
+  font-display: swap;
 }
 
 :root {
@@ -27,8 +28,8 @@
   --color-border-strong: var(--color-ink);
 
   /* Typography */
-  --font-display: 'Just Me Again Down Here:Regular', cursive;
-  --font-body: 'Just Me Again Down Here:Regular', cursive;
+  --font-display: 'Just Me Again Down Here', cursive;
+  --font-body: 'Just Me Again Down Here', cursive;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-body: 1.25rem;
