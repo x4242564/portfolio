@@ -2,6 +2,7 @@
 
 **Author:** Amari Booth
 **Status:** Draft
+**Course:** Web Programming, final project. **Due 2026-12-01.**
 **Last updated:** 2026-10-29
 **Related:** [Project proposal](./Web%20Programming%20Project%20Proposal.pdf) · [Design system](../DESIGN_SYSTEM.md)
 
@@ -16,7 +17,26 @@ This repo holds my personal portfolio site. Today it is a static, single-page Re
 
 The proposal's third feature, a **Personal Blog**, has been **cancelled** for this project. Its design is kept in §15 so it can be added in the distant future without starting over.
 
-The **first priority** is moving the portfolio's work pieces into the database and having the site fetch them from an API (§12, milestones 1–2). Posting new work from the site follows once admin login exists (milestones 4–5).
+The **first priority** is moving the portfolio's work pieces into the database and having the site fetch them from an API (§12, milestones 1–2). Posting new work from the site follows once login exists (milestones 4–5).
+
+This project is also my **Web Programming final**. Every course requirement is mapped to the part of the design that satisfies it in §1.1, and the schedule in §12 is built backwards from the due date.
+
+### 1.1 Course Requirements
+
+> *Create a website that uses a database, is styled using CSS and JavaScript. The website should have at least 6 pages and some of the pages should only be viewable to users who are logged in. Your site should also support CRUD functionality, which means there should be a page that allows logged in users to create, update and delete data on the site. The site should show the user's name once the user is logged in, and it should stay logged in until the browser is closed, or the user chooses to log out.*
+
+| # | Requirement | How the design meets it | Where | Milestone |
+|---|---|---|---|---|
+| R1 | Uses a database | Cloudflare D1 (SQLite) stores work pieces, user accounts, sessions and messages. The site fetches all work from the API, which queries D1. | §5, §6 | 1–2 |
+| R2 | Styled with CSS | The existing hand-drawn design: CSS design tokens (`design-system.css`), component styles, and Tailwind CSS v4 | §2, [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md) | already met |
+| R3 | Uses JavaScript | A React single-page app. It's written in TypeScript, which compiles to JavaScript, and its client-side behaviour includes routing, `fetch` calls to the API, forms and validation, hover cards, and image preview before upload. | §9 | already met, grows each milestone |
+| R4 | At least 6 pages | **9 pages**, each with its own URL: 5 public, 4 login-only (table in §9.1) | §9.1 | 3–6 |
+| R5 | Some pages viewable only when logged in | `/admin/*` pages check the session and redirect to `/login`. The API also rejects their data requests with 401 without a session, so hiding a page isn't the only protection. | §7.1, §9.1 | 4 |
+| R6 | CRUD page for logged-in users | **Manage Work** (`/admin/work`) lists all pieces (Read) and offers edit (Update) and delete (Delete) for each. **Work Editor** (`/admin/work/new`, `/admin/work/:id`) creates and updates pieces. The Inbox also reads, updates (read/unread) and deletes messages. | §6, §8.1 | 5 |
+| R7 | Shows the user's name when logged in | Each account has a `display_name`. When logged in, the nav on every page shows "hi, *name*" and a "log out" button, and the dashboard greets the user by name. | §5.1, §9.1 | 4 |
+| R8 | Stays logged in until the browser closes or the user logs out | The session cookie is a **browser-session cookie**, with no `Max-Age` or `Expires`, so the browser deletes it when it closes. **Log out** deletes the server session and clears the cookie. Reloads, new tabs and moving between pages keep the user logged in. | §7.1 | 4 |
+
+**Accounts are invite-only.** Several people can have accounts, for example me and a demo account for my instructor, but there's no public sign-up. Accounts are created with `pnpm user:create`. Every logged-in user can manage content: the site has editors, not visitor accounts.
 
 ### Goals
 - Engineer a live full-stack system, practicing backend routing, database integration, authentication and deployment (from the proposal's "Practical Skill Mastery").
@@ -25,7 +45,8 @@ The **first priority** is moving the portfolio's work pieces into the database a
 - Preserve the current hand-drawn visual design exactly. Visual changes are deliberate and follow [DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md).
 
 ### Non-goals (for this project)
-- Multiple users or public accounts. There is exactly **one admin** (me), and visitors are anonymous.
+- Public sign-up or visitor accounts. Accounts are invite-only (§1.1), and visitors browse anonymously.
+- Roles and permissions. Every account is an editor.
 - The personal blog (cancelled, §15).
 - Comments, a newsletter or full-text search. These may come later (§13).
 - A native mobile app. The site is responsive web only.
@@ -36,7 +57,7 @@ The **first priority** is moving the portfolio's work pieces into the database a
 
 | Layer | Today |
 |---|---|
-| UI | React 19 single-page app, TypeScript 5.9 |
+| UI | React 19 single-page app, TypeScript 5.9 (compiled to JavaScript) |
 | Build / dev | Vite 8, pnpm 10, Node 22 (pinned in `.mise.toml`) |
 | Styling | Tailwind CSS v4 + custom CSS using design tokens (`src/design-system.css`) |
 | Routing | `#hash` view switching inside `App.tsx` (`#programming`, `#design`, `#illustration`) |
@@ -62,7 +83,9 @@ These decisions are **[Decided]**, made in planning, or **[Recommended]**, defau
 | Database | **Cloudflare D1** (SQLite), queried with **raw SQL** through the D1 binding | Decided |
 | Migrations | **Wrangler's built-in D1 migrations** (numbered `.sql` files) | Recommended |
 | Image storage | **Cloudflare R2**, served through the Worker at `/media/*` | Decided |
-| Admin auth | **Hand-rolled**: password hash (WebCrypto PBKDF2) + server-side sessions in an httpOnly cookie | Decided (hash choice recommended, §7.1) |
+| Accounts | **Invite-only**: several accounts, created by script, each with a display name. No public sign-up. | Decided |
+| Auth | **Hand-rolled**: password hash (WebCrypto PBKDF2) + server-side sessions in an httpOnly cookie | Decided (hash choice recommended, §7.1) |
+| Session lifetime | **Browser-session cookie**: logged in until the browser closes or the user logs out (R8) | Decided |
 | Frontend routing | **React Router** (data mode) with real paths | Decided |
 | Work descriptions | **Markdown** with live preview in the admin form, sanitized on render | Decided |
 | Personal blog | Not built (design kept in §15) | Cancelled |
@@ -116,7 +139,7 @@ flowchart LR
 - **`/media/*`** goes to the Hono app, which streams the image from R2. Responses carry long cache headers and use the Cache API, so repeat views come from Cloudflare's edge, not R2.
 - **Everything else** is a static asset from the Vite build. Unknown paths fall back to `index.html`, and React Router renders the page.
 
-The browser sends the admin session cookie automatically, because the site, API and images all share one origin. This avoids CORS entirely.
+The browser sends the session cookie automatically, because the site, API and images all share one origin. This avoids CORS entirely.
 
 **Why this shape.**
 - It keeps the existing React/Vite code.
@@ -188,19 +211,20 @@ create table work_item (
 create index work_item_listing on work_item (category, published, sort_order);
 
 -- 0002_auth.sql (milestone 4)
-create table admin_user (
+create table user_account (
   id            integer primary key,
-  email         text not null unique,
+  email         text not null unique collate nocase,
+  display_name  text not null,               -- shown in the nav when logged in (R7)
   password_hash text not null,               -- 'pbkdf2-sha256$<iterations>$<salt b64>$<hash b64>'
   created_at    text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
 create table session (
-  id_hash     text primary key,              -- SHA-256 of the cookie token; raw token never stored
-  user_id     integer not null references admin_user(id) on delete cascade,
-  created_at  text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  expires_at  text not null,
-  user_agent  text
+  id_hash      text primary key,             -- SHA-256 of the cookie token; raw token never stored
+  user_id      integer not null references user_account(id) on delete cascade,
+  created_at   text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  expires_at   text not null,                -- server-side safety cap only; the cookie itself ends with the browser (§7.1)
+  user_agent   text
 );
 create index session_expiry on session (expires_at);
 
@@ -257,7 +281,7 @@ create index message_recent on message (created_at desc);
 
 ## 6. API Design
 
-The API is REST over JSON under `/api`. Request bodies are validated with Zod, and errors use a consistent shape: `{ error: { code, message } }`. 🔒 marks routes that require an admin session.
+The API is REST over JSON under `/api`. Request bodies are validated with Zod, and errors use a consistent shape: `{ error: { code, message } }`. 🔒 marks routes that require a logged-in session.
 
 | Method | Path | Purpose | Milestone |
 |---|---|---|---|
@@ -266,6 +290,7 @@ The API is REST over JSON under `/api`. Request bodies are validated with Zod, a
 | **Portfolio** ||||
 | GET | `/api/work?category=` | Published items in one category, ordered by `sort_order` | 2 |
 | GET | `/api/work/:slug` | One item | 2 |
+| GET | `/api/admin/work` 🔒 | All items, including unpublished (for Manage Work) | 5 |
 | POST | `/api/work` 🔒 | Create (JSON; the image is uploaded first via `/api/uploads`) | 5 |
 | PATCH | `/api/work/:id` 🔒 | Update (also used for reorder and publish) | 5 |
 | DELETE | `/api/work/:id` 🔒 | Delete, plus the item's R2 image | 5 |
@@ -273,9 +298,9 @@ The API is REST over JSON under `/api`. Request bodies are validated with Zod, a
 | POST | `/api/uploads` 🔒 | `multipart/form-data` image → validated → stored in R2 → returns `{ src: '/media/<key>' }` | 5 |
 | GET | `/media/:key+` | Stream an image from R2 (edge-cached, immutable) | 5 |
 | **Auth** ||||
-| POST | `/api/auth/login` | Email + password, which sets the session cookie. Rate-limited. | 4 |
+| POST | `/api/auth/login` | Email + password, which sets the session cookie and returns `{ user: { name, email } }`. Rate-limited. | 4 |
 | POST | `/api/auth/logout` 🔒 | Deletes the session and clears the cookie | 4 |
-| GET | `/api/auth/me` | `{ admin: true/false }` for the UI | 4 |
+| GET | `/api/auth/me` | `{ user: { name, email } }`, or `{ user: null }` when logged out. The nav uses this to show the name (R7). | 4 |
 | **Messages** ||||
 | POST | `/api/messages` | Visitor form submission (Turnstile + honeypot + rate limit) | 6 |
 | GET | `/api/messages` 🔒 | Inbox list | 6 |
@@ -308,13 +333,13 @@ The API is REST over JSON under `/api`. Request bodies are validated with Zod, a
 **Caching.**
 - Public `GET /api/*` routes send `Cache-Control: public, max-age=60, stale-while-revalidate=600`.
 - `/media/*` sends `public, max-age=31536000, immutable`. That's safe because keys are never reused (§5.2).
-- Admin routes send `no-store`.
+- Logged-in routes and `/api/auth/*` send `no-store`.
 
 **Middleware chain (Hono).** Each request passes through these in order:
 1. request ID and logging;
 2. security headers;
 3. session lookup;
-4. `requireAdmin` on 🔒 routes;
+4. `requireUser` on 🔒 routes;
 5. Zod validation;
 6. the handler;
 7. the error handler.
@@ -323,16 +348,18 @@ The API is REST over JSON under `/api`. Request bodies are validated with Zod, a
 
 ## 7. Authentication & Security
 
-### 7.1 Admin login (hand-rolled)
+### 7.1 Login and sessions (hand-rolled)
+- **Accounts:** invite-only (§1.1). `pnpm user:create` prompts for a display name, an email and a password. It hashes the password with the same code the Worker uses and inserts the account with `wrangler d1 execute` (`--local` or `--remote`). There is no sign-up route.
 - **Password hashing:** use **PBKDF2-SHA256 via WebCrypto** (`crypto.subtle.deriveBits`), which Workers support natively, with a 16-byte random salt.
   - Workers allow at most **100,000 iterations**, and the doc uses that maximum. That's below current OWASP guidance (600,000) for PBKDF2.
-  - It's acceptable here because there is a single admin account, the password is long and unique, login is rate-limited, and hashes never leave D1.
+  - It's acceptable here because there are only a few invite-only accounts with long, unique passwords, login is rate-limited, and hashes never leave D1.
   - **Upgrade path:** argon2id via WebAssembly on the Workers Paid plan, which allows more CPU time per request. The hash string records the algorithm and parameters, so hashes can be upgraded on next login.
-- **Admin creation:** there's no sign-up route. `pnpm admin:create` prompts for an email and password locally, hashes the password with the same code, and inserts it with `wrangler d1 execute` (`--local` or `--remote`).
 - **Session creation:** on login, generate a 32-byte random token (`crypto.getRandomValues`) and store **SHA-256(token)** in `session`. The token itself goes in the cookie, so a leaked database can't be used to hijack sessions.
-- **Cookie:** `session=<token>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=30d`.
-- **Expiry:** sessions slide, being extended when used after half their lifetime. Expired rows are pruned on login and by a daily **Cron Trigger** on the same Worker.
-- **Logout** deletes the row. Changing the password deletes all sessions.
+- **Cookie (R8):** `session=<token>; HttpOnly; Secure; SameSite=Lax; Path=/`.
+  - The cookie deliberately has **no `Max-Age` and no `Expires`**, which makes it a browser-session cookie. The browser keeps it across reloads, new tabs and every page of the site, and deletes it when the browser closes. The next visit after that starts logged out.
+  - **Caveat:** some browsers' "continue where you left off" startup setting restores session cookies after a restart. That's browser behaviour outside the site's control. For the demo, close the browser normally with that setting off.
+- **Server-side expiry:** each session row has `expires_at` = login time + **7 days**. This only cleans up sessions on a machine that's never closed. It's long enough that it never interrupts normal use, so the user stays logged in until the browser closes or they log out. There's no idle timeout, because one would log users out while the browser is still open. Expired rows are pruned on login and by a daily **Cron Trigger**.
+- **Logout:** the "log out" button in the nav calls `POST /api/auth/logout`. That deletes the session row and sends `Set-Cookie: session=; Max-Age=0` to clear the cookie, and the UI returns to the home page. Changing a password deletes all of that account's sessions.
 - **Timing:** verify against a dummy hash when the email isn't found, and compare hashes in constant time. Return one generic error, "Invalid email or password".
 - **Brute force:** at most 5 failed logins per IP hash per 15 minutes, using the `rate_limit` table. The visitor IP comes from the `CF-Connecting-IP` header.
 
@@ -366,15 +393,16 @@ The API is REST over JSON under `/api`. Request bodies are validated with Zod, a
   1. commit the image to `public/assets/`;
   2. add an entry to `seed/work.json`;
   3. run `pnpm db:seed:remote`.
-- **Posting from the site** (milestone 5): `/admin/work/new` and `/admin/work/:id`.
+- **Posting from the site** (milestone 5, the CRUD requirement R6): `/admin/work/new` and `/admin/work/:id`.
   - **Image picker:** choose a file, see a preview, and it's uploaded to R2 via `/api/uploads` before the form is saved.
+    - **Schedule fallback:** if R2 uploads aren't ready by the milestone 5 date, the picker temporarily lists images already in `public/assets/`. CRUD is fully demonstrable without uploads, and uploads replace the picker afterwards.
   - **Fields:** every field from the proposal:
     - **Category:** art, game or code, mapped onto the allowed values.
     - **Purpose:** school, commission, personal or professional.
     - **Date**
     - title, summary, description (Markdown with preview), tools (tag input), links and alt text (required)
   - **Publish toggle:** saves as a draft (`published = 0`) or publishes immediately.
-  - **List page:** `/admin/work` has drag-to-reorder (`sort_order`), edit and delete. Deleting removes the R2 object too.
+  - **List page:** `/admin/work` lists every piece, including unpublished ones, with edit and delete buttons and a "new piece" button. Delete asks for confirmation, then removes the R2 object too. Drag-to-reorder (`sort_order`) is a stretch goal; until then, order is set by a number field in the editor.
   - **Live immediately:** a new piece appears on the public site at once, with no redeploy. The public cache is at most 60 s.
 
 ### 8.2 Messaging Inbox
@@ -396,16 +424,32 @@ The API is REST over JSON under `/api`. Request bodies are validated with Zod, a
 
 ## 9. Frontend
 
-### 9.1 Routes (React Router, data mode)
+### 9.1 Pages and routes (React Router, data mode)
 
-| Path | Page | Data |
-|---|---|---|
-| `/` | Home | none (static), or featured work later |
-| `/work/:category` | Programming / Design / Illustration list | `loader` → `/api/work?category=` |
-| `/work/item/:slug` | Work detail | `loader` → `/api/work/:slug` |
-| `/contact` (or the footer form) | Message form | `action` → `/api/messages` |
-| `/admin/login` | Login | `action` → `/api/auth/login` |
-| `/admin/*` | Dashboard: work, messages | the loader checks `/api/auth/me` and redirects to login if needed |
+Every page has its own URL, works with the back button, and can be bookmarked or opened directly.
+
+| # | Path | Page | Access | Data | Milestone |
+|---|---|---|---|---|---|
+| 1 | `/` | **Home**: intro, about, showcase, stack | Public | static | exists |
+| 2 | `/work/:category` | **Work**: Programming, Design or Illustration list | Public | `loader` → `/api/work?category=` | 2–3 |
+| 3 | `/work/item/:slug` | **Work Detail**: full description and specs | Public | `loader` → `/api/work/:slug` | 3 |
+| 4 | `/contact` | **Contact**: message form | Public | `action` → `/api/messages` | 6 (page exists from 3) |
+| 5 | `/login` | **Log In** | Public, and redirects to the dashboard if already logged in | `action` → `/api/auth/login` | 4 |
+| 6 | `/admin` | **Dashboard**: "Welcome back, *name*", with counts and links | 🔒 Logged in | `loader` → `/api/auth/me` + counts | 4 |
+| 7 | `/admin/work` | **Manage Work**: list, edit, delete (CRUD) | 🔒 Logged in | `loader` → `/api/admin/work` | 5 |
+| 8 | `/admin/work/new`, `/admin/work/:id` | **Work Editor**: create and update form | 🔒 Logged in | `action` → `POST`/`PATCH /api/work` | 5 |
+| 9 | `/admin/messages` | **Inbox** | 🔒 Logged in | `loader` → `/api/messages` | 6 |
+
+That's **9 pages: 5 public and 4 that require login** (R4, R5). Pages 1–3 and 5–8 alone already make 7, so the requirement is met even if the inbox slips.
+
+- **Access control (R5):** all `/admin/*` routes share one parent route whose `loader` calls `/api/auth/me`. With no user, it redirects to `/login?next=<path>`, and logging in returns the user to the page they asked for. The API enforces the same rule independently: 🔒 endpoints return 401.
+- **Name in the nav (R7):** the app loads `/api/auth/me` once at startup and keeps the result in a root-level context.
+  - **Logged in:** the nav on every page shows **"hi, *name*"** (linking to `/admin`) and a **"log out"** button.
+  - **Logged out:** the nav is exactly as it is today.
+
+  This is a deliberate visual addition, styled with the existing nav tokens, and only logged-in users see it.
+- **Contact page:** the "contact me" nav button goes to `/contact`. The footer keeps the email link and adds a link to the form.
+- **Old links:** hash links such as `/#design` redirect to `/work/design`, via a tiny check of `location.hash` on load.
 
 - **Old links:** hash links such as `/#design` redirect to `/work/design`, via a tiny check of `location.hash` on load.
 - **SPA fallback:** handled by Workers Static Assets (`not_found_handling: "single-page-application"`).
@@ -416,9 +460,9 @@ The API is REST over JSON under `/api`. Request bodies are validated with Zod, a
 ```
 src/                     React app (unchanged location)
   main.tsx, router.tsx
-  pages/                 Home, WorkCategory, WorkDetail, Contact, admin/*
-  components/            Nav, Footer, Gallery, ProjectList, LinkIcons, MarkdownView, ImageUpload, ...
-  lib/                   api client (typed fetch), auth hooks, formatters
+  pages/                 Home, WorkCategory, WorkDetail, Contact, Login, admin/{Dashboard, ManageWork, WorkEditor, Inbox}
+  components/            Nav (with user name + log out), Footer, Gallery, ProjectList, LinkIcons, MarkdownView, ImageUpload, ...
+  lib/                   api client (typed fetch), auth context + useUser hook, formatters
   styles/                split from index.css by component (cleanup Part 5)
 shared/
   schemas.ts             Zod schemas + inferred types used by BOTH src/ and api/
@@ -426,12 +470,12 @@ api/
   worker.ts              Worker entry: exports the Hono app's fetch + scheduled (cron) handlers
   app.ts                 Hono app: middleware + route mounting
   routes/                health.ts, work.ts, uploads.ts, media.ts, auth.ts, messages.ts
-  middleware/            session.ts, requireAdmin.ts, rateLimit.ts, origin.ts, headers.ts, errors.ts
+  middleware/            session.ts, requireUser.ts, rateLimit.ts, origin.ts, headers.ts, errors.ts
   db/                    work.ts, sessions.ts, messages.ts                 (D1-specific)
   services/              images.ts (R2), email.ts (Resend), turnstile.ts, password.ts
 migrations/              0001_work.sql, 0002_auth.sql, ... (wrangler d1 migrations)
 seed/                    work.json (generated once from today's work.ts)
-scripts/                 seed.ts, create-admin.ts, copy-assets-to-r2.ts
+scripts/                 seed.ts, create-user.ts, copy-assets-to-r2.ts
 wrangler.jsonc
 .dev.vars.example
 ```
@@ -474,7 +518,15 @@ wrangler.jsonc
   - auth (login, lockout, logout);
   - every 🔒 route returns 401 without a session;
   - message validation and spam rejection.
-- **End-to-end (Playwright):** the work pages render items from the API; admin logs in → posts a new work piece with an image → it appears in the public gallery; a visitor sends a message → it appears in the admin inbox.
+- **End-to-end (Playwright):** these flows double as the requirements demo script.
+  - The work pages render items from the API (R1).
+  - Visiting `/admin/work` while logged out redirects to `/login` (R5).
+  - Log in → the nav shows "hi, *name*" on every page (R7).
+  - Create a work piece with an image → it appears in the public gallery → edit its title → the change shows → delete it → it's gone (R6).
+  - Reload and open a new tab → still logged in. Then simulate closing the browser: a new browser context that carries over only persistent cookies, which drops session cookies → logged out (R8).
+  - Log out → `/admin` redirects to `/login` (R8).
+  - A visitor sends a message → it appears in the inbox.
+  - Visit all 9 routes directly by URL → each renders (R4).
 - **Visual regression (Playwright):** the existing full-page screenshot diff (desktop 1440px and mobile 375px), now in the repo under `tests/visual/`.
   - It proves the move from `work.ts` to D1 changes nothing visually: the seeded data must render identically to today's hardcoded data.
 - **CI:** GitHub Actions runs `typecheck`, `format --check`, Vitest and Playwright on every PR, then deploys a preview.
@@ -483,19 +535,22 @@ wrangler.jsonc
 
 ## 12. Milestones
 
-| # | Milestone | Done when |
-|---|---|---|
-| 0 | **Frontend cleanup** (in progress) | Data layer, component split and CSS refactor done, with screenshots pixel-identical |
-| 1 | **Worker + D1 skeleton** | `wrangler.jsonc`, Cloudflare Vite plugin, Hono app with `/api/health`, `0001_work.sql`, `seed/work.json` generated from `work.ts`, local migrate + seed scripts |
-| 2 | **Portfolio fetched from the API** | `GET /api/work` + `/api/work/:slug`; work pages load from the API; `src/data/work.ts` deleted; visual regression pixel-identical; Worker tests in CI |
-| 3 | **Routing + first deploy** | React Router with real paths, `/#hash` redirects, work detail pages; live on `workers.dev` via GitHub Actions |
-| 4 | **Auth** | Admin created, login/logout/sessions, `requireAdmin`, rate-limited login, session-cleanup cron, tests |
-| 5 | **Post work from the site** | R2 bucket, `/api/uploads` + `/media`, admin create/edit/delete/reorder; existing work images copied to R2 |
-| 6 | **Messaging inbox** | Contact form with Turnstile, Resend alerts, admin inbox |
-| 7 | **Polish** | Custom domain, security headers/CSP verified, OG meta injection, error pages |
-| — | ~~Blog~~ | Cancelled (§15) |
+The schedule runs backwards from the **2026-12-01** due date. It has a buffer before submission, which also covers the Thanksgiving week. Required milestones come first. Anything marked *stretch* can slip without affecting the grade.
 
-Milestones 1–2 deliver the core requirement: **work pieces live in a database, and the site fetches them.** Milestone 5 delivers **posting new work from the site**.
+| # | Milestone | Target | Done when | Requirements |
+|---|---|---|---|---|
+| 0 | **Frontend cleanup** | Nov 1 | Data layer simplified. The component split and CSS refactor are folded into milestone 3, where the routing work touches the same code. | n/a |
+| 1 | **Worker + D1 skeleton** | Nov 5 | `wrangler.jsonc`, Cloudflare Vite plugin, Hono app with `/api/health`, `0001_work.sql`, `seed/work.json` generated from `work.ts`, local migrate + seed scripts | R1 |
+| 2 | **Portfolio fetched from the API** | Nov 9 | `GET /api/work` + `/api/work/:slug`; work pages load from the API; `src/data/work.ts` deleted; visual regression pixel-identical | R1 |
+| 3 | **Routing + first deploy** | Nov 13 | React Router with real paths for pages 1–5, `/#hash` redirects, Work Detail page, Contact page shell; live on `workers.dev` via GitHub Actions | R4 |
+| 4 | **Accounts + sessions** | Nov 18 | `user_account` + `session`, `pnpm user:create`, Login page, browser-session cookie, logout, `requireUser`, Dashboard with name, nav shows "hi, *name*" + log out, rate-limited login, tests | R5, R7, R8 |
+| 5 | **CRUD: post work from the site** | Nov 23 | Manage Work + Work Editor: create, read, update, delete; R2 uploads + `/media` (or the asset-picker fallback, §8.1); end-to-end CRUD test | R6 |
+| 6 | **Messaging inbox** | Nov 27 | Contact form with Turnstile, Resend alert, Inbox page | R4 (9th page) |
+| 7 | **Buffer + submission** | Nov 30 | Run the requirements checklist (§1.1) on the deployed site; fix gaps; demo account created for the instructor; submit | all |
+| — | *Stretch:* polish | after Dec 1 | Custom domain, drag-to-reorder, OG meta injection, existing images copied to R2, CSP tuning | n/a |
+| — | ~~Blog~~ | n/a | Cancelled (§15) | n/a |
+
+**Critical path:** milestones 1 → 2 → 4 → 5. These carry the database, login, name display, session and CRUD requirements. If time runs short, cut inbox scope first (Resend, then Turnstile), never these.
 
 ---
 
@@ -512,9 +567,11 @@ Milestones 1–2 deliver the core requirement: **work pieces live in a database,
 1. **Category taxonomy:** confirm the final list. The proposal names *art, game, code*; the site uses *programming, design, illustration*. The doc assumes the current three plus `game`. Changing it later needs a table-rebuild migration (§5.2).
 2. **"Purpose" values:** are *personal, school, commission, professional* the right set? Each existing work piece needs one at seed time.
 3. **Work dates:** do I know the creation dates for existing pieces, or should `created_on` stay empty for now?
-4. **Contact placement:** a dedicated `/contact` page, or the form embedded in the footer on every page?
-5. **The "blog" nav button:** it currently scrolls to the home showcase. With the blog cancelled, should it be removed or renamed (for example "showcase")? Either is a small visual change to make deliberately.
-6. **Domain:** which custom domain, and should it be registered through Cloudflare (simplest DNS, Email Routing and Worker binding)?
+4. ~~**Contact placement**~~ *Resolved 2026-10-29: a dedicated `/contact` page (it also counts toward the page requirement), linked from the nav and footer.*
+5. ~~**The "blog" nav button**~~ *Resolved 2026-10-29: removed. The nav is now home / my work / contact me.*
+6. **Domain:** which custom domain, and should it be registered through Cloudflare (simplest DNS, Email Routing and Worker binding)? This isn't needed for the final; `workers.dev` is enough.
+7. **Ask the instructor:** does a TypeScript + React codebase satisfy "uses JavaScript" (it compiles to JavaScript), and do client-routed pages count as separate pages? Both are very likely fine. Confirming early removes the risk.
+8. **Submission format:** does the instructor want a live URL, the repo, or both? Should a demo account (§1.1) be included in the submission notes?
 
 ---
 
