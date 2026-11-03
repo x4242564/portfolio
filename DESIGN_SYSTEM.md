@@ -17,6 +17,7 @@
 | Raised surface | `--color-surface-raised` | `#292929` | Hover and selected surfaces |
 | Muted | `--color-muted` | `#545454` | Inactive category labels |
 | Design board | `--color-board` | `#525252` | Design-system presentation only |
+| Field | `--color-field` | `#D9D9D9` | Text input fills (dark text on top) |
 
 Use semantic aliases (`--color-bg-page`, `--color-text-primary`, etc.) in product code. White on canvas is the default text pairing. Secondary text is reserved for metadata; muted text must not carry essential information.
 
@@ -41,7 +42,7 @@ Content is fluid up to `--content-max` (1440px); prose is limited to `--content-
 
 ## Shape, borders, and elevation
 
-- `radius-sm` for utility controls, `radius-md` for small cards, `radius-lg` for project frames, `radius-xl` for showcase cards, and `radius-pill` for portraits/tabs.
+- `radius-sm` for utility controls, `radius-md` for small cards, `radius-lg` for project frames, `radius-xl` for showcase cards, `radius-panel` for large form panels, and `radius-pill` for portraits/tabs.
 - Use 1px subtle dividers, 2px default control borders, 3px emphasis borders, and `border-frame` only for artwork/project image framing.
 - Prefer illustrated SVG containers over shadows. Use `shadow-md` only when an interactive surface must visibly lift.
 
@@ -59,7 +60,8 @@ Content is fluid up to `--content-max` (1440px); prose is limited to `--content-
 - **Work tabs:** three flexible organic surfaces; active text is white, inactive text is muted.
 - **Project card:** artwork and details in two columns; image uses the heavy charcoal frame. Stack on mobile.
 - **Gallery:** responsive wrapping flex layout that preserves original artwork aspect ratios.
-- **Footer/contact:** organic background artwork, direct email link, and social icon.
+- **Footer/contact:** organic background artwork, direct email link, social icon, and log in link.
+- **Login form:** labels and inputs in a two-column grid on a swirl-textured panel, with a pill submit button below. Stacks to one column on mobile.
 
 ## Usage rule
 
