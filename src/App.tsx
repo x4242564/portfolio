@@ -8,7 +8,8 @@ import {
 } from './data/work'
 
 const A = '/assets/'
-type View = 'home' | 'programming' | 'design' | 'illustration'
+type View = 'home' | 'programming' | 'design' | 'illustration' | 'login'
+type WorkView = Exclude<View, 'home' | 'login'>
 
 const work = {
   programming: {
@@ -38,21 +39,32 @@ function Nav({ go }: { go: (view: View) => void }) {
   )
 }
 
-function Footer() {
+function Footer({ go }: { go: (view: View) => void }) {
   return (
     <footer id="contact">
       <div>
-        <p>Contact Me</p>
-        <a href="mailto:amaridb10@gmail.com">amaridb10@gmail.com</a>
-        <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram">
-          <img src={`${A}instagram-icon.svg`} alt="" />
+        <div>
+          <p>Contact Me</p>
+          <a href="mailto:amaridb10@gmail.com">amaridb10@gmail.com</a>
+          <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram">
+            <img src={`${A}instagram-icon.svg`} alt="" />
+          </a>
+        </div>
+        <a
+          href="#login"
+          onClick={(event) => {
+            event.preventDefault()
+            go('login')
+          }}
+        >
+          log in
         </a>
       </div>
     </footer>
   )
 }
 
-function WorkHero({ active, go }: { active: Exclude<View, 'home'>; go: (view: View) => void }) {
+function WorkHero({ active, go }: { active: WorkView; go: (view: View) => void }) {
   return (
     <header>
       <Nav go={go} />
@@ -153,7 +165,7 @@ function Gallery({ type }: { type: 'design' | 'illustration' }) {
   )
 }
 
-function WorkPage({ active, go }: { active: Exclude<View, 'home'>; go: (view: View) => void }) {
+function WorkPage({ active, go }: { active: WorkView; go: (view: View) => void }) {
   return (
     <>
       <WorkHero active={active} go={go} />
@@ -164,7 +176,32 @@ function WorkPage({ active, go }: { active: Exclude<View, 'home'>; go: (view: Vi
         </section>
         {active === 'programming' ? <Programming /> : <Gallery type={active} />}
       </main>
-      <Footer />
+      <Footer go={go} />
+    </>
+  )
+}
+
+function Login({ go }: { go: (view: View) => void }) {
+  return (
+    <>
+      <header>
+        <Nav go={go} />
+        <section className="login-hero">
+          <h1>welcome back</h1>
+        </section>
+      </header>
+      <main className="login-main">
+        <form className="login-form" onSubmit={(event) => event.preventDefault()}>
+          <div className="login-fields">
+            <label htmlFor="login-email">email:</label>
+            <input id="login-email" name="email" type="email" autoComplete="email" placeholder="example@email.com" required />
+            <label htmlFor="login-password">password:</label>
+            <input id="login-password" name="password" type="password" autoComplete="current-password" required />
+          </div>
+          <button type="submit">log in</button>
+        </form>
+      </main>
+      <Footer go={go} />
     </>
   )
 }
@@ -221,21 +258,26 @@ function Home({ go }: { go: (view: View) => void }) {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer go={go} />
     </>
   )
 }
 
 export default function App() {
   const initial = location.hash.slice(1) as View
-  const [view, setView] = useState<View>(['home', 'programming', 'design', 'illustration'].includes(initial) ? initial : 'home')
+  const [view, setView] = useState<View>(['home', 'programming', 'design', 'illustration', 'login'].includes(initial) ? initial : 'home')
   const go = (next: View) => {
     setView(next)
     history.replaceState(null, '', `#${next}`)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   useEffect(() => {
-    document.title = view === 'home' ? 'Amari Booth — Portfolio' : `${work[view as Exclude<View, 'home'>].title} — Amari Booth`
+    document.title =
+      view === 'home' ? 'Amari Booth — Portfolio' : `${view === 'login' ? 'log in' : work[view].title} — Amari Booth`
   }, [view])
-  return <div className="site">{view === 'home' ? <Home go={go} /> : <WorkPage active={view} go={go} />}</div>
+  return (
+    <div className="site">
+      {view === 'home' ? <Home go={go} /> : view === 'login' ? <Login go={go} /> : <WorkPage active={view} go={go} />}
+    </div>
+  )
 }

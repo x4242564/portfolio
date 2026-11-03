@@ -14,6 +14,7 @@
   --color-surface-raised: #292929;
   --color-muted: #545454;
   --color-board: #525252;
+  --color-field: #d9d9d9;
   --color-focus: #ffffff;
   --color-overlay: rgb(12 12 12 / 72%);
 
@@ -21,6 +22,8 @@
   --color-bg-page: var(--color-canvas);
   --color-bg-card: var(--color-surface);
   --color-bg-card-hover: var(--color-surface-raised);
+  --color-bg-input: var(--color-field);
+  --color-text-on-input: var(--color-canvas);
   --color-text-primary: var(--color-ink);
   --color-text-secondary: #b8b8b8;
   --color-text-disabled: #777777;
@@ -66,6 +69,7 @@
   --radius-md: 1rem;
   --radius-lg: 1.875rem;
   --radius-xl: 2.5rem;
+  --radius-panel: 6rem;
   --radius-pill: 999rem;
   --border-hairline: 1px;
   --border-default: 2px;
