@@ -29,16 +29,10 @@ const work = {
 }
 
 function Nav({ go }: { go: (view: View) => void }) {
-  const goToHomeSection = (selector: string) => {
-    go('home')
-    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' })))
-  }
-
   return (
     <nav className="top-nav" aria-label="Main navigation">
       <button onClick={() => go('home')}>home</button>
       <button onClick={() => go('programming')}>my work</button>
-      <button onClick={() => goToHomeSection('#notes')}>blog</button>
       <button onClick={() => document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' })}>contact me</button>
     </nav>
   )
@@ -204,7 +198,7 @@ function Home({ go }: { go: (view: View) => void }) {
           </div>
         </section>
 
-        <section className="showcase" id="notes">
+        <section className="showcase">
           <h2>work showcase</h2>
           <p>some of my highlighted work</p>
           <div className="showcase-grid">
