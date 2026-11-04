@@ -10,3 +10,5 @@ vite.config.*.timestamp-*
 logs/
 *.log
 graphify-out/
+.wrangler/
+.dev.vars
