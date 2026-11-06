@@ -179,72 +179,72 @@ Bindings arrive in handlers as `c.env.DB` and `c.env.IMAGES`, typed by `wrangler
 ## 5. Data Model
 
 D1 is SQLite. Conventions:
-- IDs are `integer primary key`, which SQLite auto-assigns.
-- Timestamps are ISO-8601 `text`, defaulting to `strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`.
+- IDs are `INTEGER PRIMARY KEY`, which SQLite auto-assigns.
+- Timestamps are ISO-8601 `TEXT`, defaulting to `STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now')`.
 - Booleans are `integer` 0/1.
-- Lists and objects are JSON `text`, checked with `json_valid`.
-- Enums are `check (... in (...))` constraints.
+- Lists and objects are JSON `TEXT`, checked with `JSON_VALID`.
+- Enums are `CHECK (... IN (...))` constraints.
 - `PRAGMA foreign_keys` is on by default in D1.
 
 ### 5.1 Tables
 
 ```sql
 -- 0001_work.sql (milestone 1)
-create table work_item (
-  id          integer primary key,
-  slug        text not null unique,
-  title       text not null,
-  category    text not null check (category in ('programming', 'design', 'illustration', 'game')),
-  purpose     text not null check (purpose in ('personal', 'school', 'commission', 'professional')),
-  created_on  text,                                        -- 'YYYY-MM-DD', when the work was made
-  summary     text not null default '',                    -- hover card / card text
-  body_md     text not null default '',                    -- full description + specs (Markdown)
-  tools       text not null default '[]' check (json_valid(tools)),   -- JSON array of strings
-  image_src   text not null,                               -- '/assets/x.png' (repo) or '/media/<key>' (R2)
-  image_alt   text not null,
-  links       text not null default '{}' check (json_valid(links)),   -- { github?, website?, devpost? }
-  sort_order  integer not null default 0,
-  published   integer not null default 1 check (published in (0, 1)),
-  created_at  text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  updated_at  text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+CREATE TABLE work_item (
+  id          INTEGER PRIMARY KEY,
+  slug        TEXT NOT NULL UNIQUE,
+  title       TEXT NOT NULL,
+  category    TEXT NOT NULL CHECK (category IN ('programming', 'design', 'illustration', 'game')),
+  purpose     TEXT NOT NULL CHECK (purpose IN ('personal', 'school', 'commission', 'professional')),
+  created_on  TEXT,                                        -- 'YYYY-MM-DD', when the work was made
+  summary     TEXT NOT NULL DEFAULT '',                    -- hover card / card text
+  body_md     TEXT NOT NULL DEFAULT '',                    -- full description + specs (Markdown)
+  tools       TEXT NOT NULL DEFAULT '[]' CHECK (JSON_VALID(tools)),   -- JSON array of strings
+  image_src   TEXT NOT NULL,                               -- '/assets/x.png' (repo) or '/media/<key>' (R2)
+  image_alt   TEXT NOT NULL,
+  links       TEXT NOT NULL DEFAULT '{}' CHECK (JSON_VALID(links)),   -- { github?, website?, devpost? }
+  sort_order  INTEGER NOT NULL DEFAULT 0,
+  published   INTEGER NOT NULL DEFAULT 1 CHECK (published IN (0, 1)),
+  created_at  TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  updated_at  TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
-create index work_item_listing on work_item (category, published, sort_order);
+CREATE INDEX work_item_listing ON work_item (category, published, sort_order);
 
 -- 0002_auth.sql (milestone 4)
-create table user_account (
-  id            integer primary key,
-  email         text not null unique collate nocase,
-  display_name  text not null,               -- shown in the nav when logged in (R7)
-  password_hash text not null,               -- 'pbkdf2-sha256$<iterations>$<salt b64>$<hash b64>'
-  created_at    text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+CREATE TABLE user_account (
+  id            INTEGER PRIMARY KEY,
+  email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  display_name  TEXT NOT NULL,               -- shown in the nav when logged in (R7)
+  password_hash TEXT NOT NULL,               -- 'pbkdf2-sha256$<iterations>$<salt b64>$<hash b64>'
+  created_at    TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
-create table session (
-  id_hash      text primary key,             -- SHA-256 of the cookie token; raw token never stored
-  user_id      integer not null references user_account(id) on delete cascade,
-  created_at   text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  expires_at   text not null,                -- server-side safety cap only; the cookie itself ends with the browser (§7.1)
-  user_agent   text
+CREATE TABLE session (
+  id_hash      TEXT PRIMARY KEY,             -- SHA-256 of the cookie token; raw token never stored
+  user_id      INTEGER NOT NULL REFERENCES user_account(id) ON DELETE CASCADE,
+  created_at   TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  expires_at   TEXT NOT NULL,                -- server-side safety cap only; the cookie itself ends with the browser (§7.1)
+  user_agent   TEXT
 );
-create index session_expiry on session (expires_at);
+CREATE INDEX session_expiry ON session (expires_at);
 
-create table rate_limit (
-  key          text primary key,             -- e.g. 'login:<ip_hash>', 'message:<ip_hash>'
-  count        integer not null,
-  window_start text not null
+CREATE TABLE rate_limit (
+  key          TEXT PRIMARY KEY,             -- e.g. 'login:<ip_hash>', 'message:<ip_hash>'
+  count        INTEGER NOT NULL,
+  window_start TEXT NOT NULL
 );
 
 -- 0003_messages.sql (milestone 6)
-create table message (
-  id          integer primary key,
-  name        text not null,
-  email       text not null,
-  body        text not null,
-  read_at     text,
-  ip_hash     text,                          -- for rate limiting / abuse review, not raw IP
-  created_at  text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+CREATE TABLE message (
+  id          INTEGER PRIMARY KEY,
+  name        TEXT NOT NULL,
+  email       TEXT NOT NULL,
+  body        TEXT NOT NULL,
+  read_at     TEXT,
+  ip_hash     TEXT,                          -- for rate limiting / abuse review, not raw IP
+  created_at  TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
-create index message_recent on message (created_at desc);
+CREATE INDEX message_recent ON message (created_at DESC);
 ```
 
 ### 5.2 Notes
@@ -267,12 +267,12 @@ create index message_recent on message (created_at desc);
   - Wrangler records applied files in its own `d1_migrations` table and applies each file atomically.
 - **Seeding:** `pnpm db:seed:local` and `pnpm db:seed:remote` generate `seed/work.sql` from `seed/work.json`, then run it with `wrangler d1 execute`.
   - The JSON file is generated once from today's `work.ts`.
-  - The seed is **idempotent**: `insert ... on conflict(slug) do update`.
+  - The seed is **idempotent**: `INSERT ... ON CONFLICT(slug) DO UPDATE`.
   - Once seeding works, `src/data/work.ts` is deleted, so the database is the only source of truth.
 - **Reset:** `pnpm db:reset:local` deletes the local D1 state, then migrates and seeds. This is for development only.
 
 ### 5.4 Data access conventions
-- **Prepared statements only:** `c.env.DB.prepare('select ... where slug = ?').bind(slug).first()`. Values are always bound, never concatenated into SQL; string-built SQL is banned in code review.
+- **Prepared statements only:** `c.env.DB.prepare('SELECT ... WHERE slug = ?').bind(slug).first()`. Values are always bound, never concatenated into SQL; string-built SQL is banned in code review.
 - **Atomic writes** use `db.batch([...])`. D1 doesn't support interactive `BEGIN` / `COMMIT`.
 - **One module per table** under `api/db/` (`work.ts`, `messages.ts`, ...), each exporting typed functions that take the `D1Database`. Route handlers never write SQL directly.
 - **Map rows to API types explicitly:** convert `snake_case` to `camelCase`, parse JSON columns, and turn 0/1 into booleans. Never return raw rows.
@@ -286,7 +286,7 @@ The API is REST over JSON under `/api`. Request bodies are validated with Zod, a
 | Method | Path | Purpose | Milestone |
 |---|---|---|---|
 | **Health** ||||
-| GET | `/api/health` | Worker is up, and D1 answers `select 1` | 1 |
+| GET | `/api/health` | Worker is up, and D1 answers `SELECT 1` | 1 |
 | **Portfolio** ||||
 | GET | `/api/work?category=` | Published items in one category, ordered by `sort_order` | 2 |
 | GET | `/api/work/:slug` | One item | 2 |
@@ -589,26 +589,26 @@ This section keeps the design that was planned, so reviving it is an additive ch
 **Data model** (a future migration, `000N_blog.sql`):
 
 ```sql
-create table post (
-  id            integer primary key,
-  slug          text not null unique,
-  title         text not null,
-  excerpt       text not null default '',
-  body_md       text not null,
-  cover_src     text,
-  status        text not null default 'draft' check (status in ('draft', 'published')),
-  published_at  text,
-  like_count    integer not null default 0,  -- denormalized for fast reads
-  created_at    text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  updated_at    text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+CREATE TABLE post (
+  id            INTEGER PRIMARY KEY,
+  slug          TEXT NOT NULL UNIQUE,
+  title         TEXT NOT NULL,
+  excerpt       TEXT NOT NULL DEFAULT '',
+  body_md       TEXT NOT NULL,
+  cover_src     TEXT,
+  status        TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
+  published_at  TEXT,
+  like_count    INTEGER NOT NULL DEFAULT 0,  -- denormalized for fast reads
+  created_at    TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  updated_at    TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
-create index post_published on post (status, published_at desc);
+CREATE INDEX post_published ON post (status, published_at DESC);
 
-create table post_like (
-  post_id     integer not null references post(id) on delete cascade,
-  visitor_id  text not null,                 -- UUID from the anonymous visitor cookie
-  created_at  text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  primary key (post_id, visitor_id)          -- enforces "like once" per device
+CREATE TABLE post_like (
+  post_id     INTEGER NOT NULL REFERENCES post(id) ON DELETE CASCADE,
+  visitor_id  TEXT NOT NULL,                 -- UUID from the anonymous visitor cookie
+  created_at  TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  PRIMARY KEY (post_id, visitor_id)          -- enforces "like once" per device
 );
 ```
 
@@ -625,7 +625,7 @@ create table post_like (
 **Design notes:**
 - **Pages:** `/blog` (list) and `/blog/:slug` (post). Admin pages are `/admin/posts/new` and `/admin/posts/:id`: a Markdown textarea with a live preview, using the same sanitized renderer as work descriptions (§7.3). Posts start as drafts, and publishing sets `published_at`.
 - **Images:** dragging or pasting an image into the editor uploads it via the existing `/api/uploads` (key `blog/...`) and inserts `![alt](/media/...)` at the cursor.
-- **Likes:** add a visitor-cookie middleware that issues a random UUID `visitor_id` cookie if one is missing. The `(post_id, visitor_id)` key makes a repeat like a no-op, and the like runs as a single atomic `db.batch()`: `insert ... on conflict do nothing`, then recount `like_count`. The UI updates immediately (an optimistic update).
+- **Likes:** add a visitor-cookie middleware that issues a random UUID `visitor_id` cookie if one is missing. The `(post_id, visitor_id)` key makes a repeat like a no-op, and the like runs as a single atomic `db.batch()`: `INSERT ... ON CONFLICT DO NOTHING`, then recount `like_count`. The UI updates immediately (an optimistic update).
   - This is honest-user protection, not fraud-proof: clearing cookies allows another like.
 - **Nav:** a "blog" button pointing to `/blog`.
 - **Tests:** like idempotency (Worker tests); end-to-end: admin publishes → visitor likes → refreshes → still liked.
