@@ -7,9 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.worker.json",
+    "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.worker.json && tsc -p tsconfig.scripts.json",
     "format": "oxfmt",
-    "db:migrate:local": "wrangler d1 migrations apply portfolio --local"
+    "db:migrate:local": "wrangler d1 migrations apply portfolio --local",
+    "try:password" : "node ./scripts/try-password.ts"
   },
   "dependencies": {
     "hono": "^4.13.16",
