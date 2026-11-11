@@ -14,7 +14,7 @@ try {
 
   const inputPassword: string = await rl.question('Enter password: ');
 
-  const inputHash = await hashPassword(setPassword)
+  const inputHash = await hashPassword(inputPassword)
   console.log(inputHash)
 
   console.log("Password is " + await verifyPassword(inputPassword, setHash))
