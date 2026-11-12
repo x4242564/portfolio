@@ -1,9 +1,9 @@
 import { Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
-import { verifyPassword } from '../services/password'
-import { generateToken, hashToken } from '../services/session-token'
-import { findUserForLogin, type User } from '../db/users'
-import { createSession, deleteExpiredSessions, deleteSession, findSessionUser } from '../db/sessions'
+import { verifyPassword } from '../services/password.ts'
+import { generateToken, hashToken } from '../services/session-token.ts'
+import { findUserForLogin, type User } from '../db/users.ts'
+import { createSession, deleteExpiredSessions, deleteSession, findSessionUser } from '../db/sessions.ts'
 
 const COOKIE_NAME = 'session'
 

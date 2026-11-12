@@ -1,4 +1,4 @@
-import { useEffect, useState, type PointerEvent } from 'react'
+import { useEffect, useState, type PointerEvent, type SubmitEvent } from 'react'
 import {
   designWork,
   illustrationWork,
@@ -6,6 +6,7 @@ import {
   type VisualWorkItem,
   type WorkLinks,
 } from './data/work'
+import { useAuth } from './lib/auth'
 
 const A = '/assets/'
 type View = 'home' | 'programming' | 'design' | 'illustration' | 'login'
@@ -30,16 +31,31 @@ const work = {
 }
 
 function Nav({ go }: { go: (view: View) => void }) {
+  const { user, logout } = useAuth()
   return (
     <nav className="top-nav" aria-label="Main navigation">
       <button onClick={() => go('home')}>home</button>
       <button onClick={() => go('programming')}>my work</button>
       <button onClick={() => document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' })}>contact me</button>
+      {user && (
+        <>
+          <span className="nav-greeting">hi, {user.name}</span>
+          <button
+            onClick={async () => {
+              await logout()
+              go('home')
+            }}
+          >
+            log out
+          </button>
+        </>
+      )}
     </nav>
   )
 }
 
 function Footer({ go }: { go: (view: View) => void }) {
+  const { user } = useAuth()
   return (
     <footer id="contact">
       <div>
@@ -50,15 +66,17 @@ function Footer({ go }: { go: (view: View) => void }) {
             <img src={`${A}instagram-icon.svg`} alt="" />
           </a>
         </div>
-        <a
-          href="#login"
-          onClick={(event) => {
-            event.preventDefault()
-            go('login')
-          }}
-        >
-          log in
-        </a>
+        {!user && (
+          <a
+            href="#login"
+            onClick={(event) => {
+              event.preventDefault()
+              go('login')
+            }}
+          >
+            log in
+          </a>
+        )}
       </div>
     </footer>
   )
@@ -182,6 +200,24 @@ function WorkPage({ active, go }: { active: WorkView; go: (view: View) => void }
 }
 
 function Login({ go }: { go: (view: View) => void }) {
+  const { login } = useAuth()
+  const [error, setError] = useState('')
+  const [pending, setPending] = useState(false)
+
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    setError('')
+    setPending(true)
+    try {
+      await login(String(form.get('email')), String(form.get('password')))
+      go('home')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong, try again')
+    } finally {
+      setPending(false)
+    }
+  }
   return (
     <>
       <header>
@@ -191,14 +227,15 @@ function Login({ go }: { go: (view: View) => void }) {
         </section>
       </header>
       <main className="login-main">
-        <form className="login-form" onSubmit={(event) => event.preventDefault()}>
+        <form className="login-form" onSubmit={handleSubmit}>
           <div className="login-fields">
             <label htmlFor="login-email">email:</label>
             <input id="login-email" name="email" type="email" autoComplete="email" placeholder="example@email.com" required />
             <label htmlFor="login-password">password:</label>
             <input id="login-password" name="password" type="password" autoComplete="current-password" required />
           </div>
-          <button type="submit">log in</button>
+          {error && <p className="login-error" role="alert">{error}</p>}
+          <button type="submit" disabled={pending}>{pending ? 'logging in…' : 'log in'}</button>
         </form>
       </main>
       <Footer go={go} />
@@ -251,11 +288,7 @@ function Home({ go }: { go: (view: View) => void }) {
 
         <section className="stack">
           <h2>this website<br />was made with:</h2>
-          <div>
-            <img src={`${A}react-icon.svg`} alt="React" />
-            <img src={`${A}vercel-icon.svg`} alt="Vercel" />
-            <img src={`${A}postgresql-icon.svg`} alt="PostgreSQL" />
-          </div>
+          <div></div>
         </section>
       </main>
       <Footer go={go} />
