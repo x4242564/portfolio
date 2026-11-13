@@ -5,6 +5,11 @@ import { generateToken, hashToken } from '../services/session-token.ts'
 import { findUserForLogin, type User } from '../db/users.ts'
 import { createSession, deleteExpiredSessions, deleteSession, findSessionUser } from '../db/sessions.ts'
 
+import { clearAttempts, countAttempts, recordAttempt } from '../db/rate-limits.ts'
+
+const MAX_FAILED_LOGINS = 5
+const LOGIN_WINDOW_MS = 15 * 60 * 1000
+
 const COOKIE_NAME = 'session'
 
 // A real hash of a throwaway password, checked when the email isn't found so a
@@ -33,9 +38,18 @@ auth.post('/login', async (c) => {
     return c.json({ error: { code: 'bad_request', message: 'Email and password are required' } }, 400)
   }
 
+  // One counter per visitor. Cloudflare sets CF-Connecting-IP to the real client IP.
+  // hashToken is a plain SHA-256, so the raw IP is never stored
+  const limitKey = `login:${await hashToken(c.req.header('CF-Connecting-IP') ?? 'unknown')}`
+  if ((await countAttempts(c.env.DB, limitKey, LOGIN_WINDOW_MS)) >= MAX_FAILED_LOGINS) {
+    c.header('Retry-After', String(LOGIN_WINDOW_MS / 1000))
+    return c.json({ error: { code: 'rate_limited', message: 'Too many attempts, try again in 15 minutes' } }, 429)
+  }
+
   const found = await findUserForLogin(c.env.DB, email)
   const valid = await verifyPassword(password, found?.passwordHash ?? DUMMY_HASH)
   if (!found || !valid) {
+    await recordAttempt(c.env.DB, limitKey, LOGIN_WINDOW_MS)
     return c.json({ error: { code: 'invalid_credentials', message: 'Invalid email or password' } }, 401)
   }
 
@@ -45,6 +59,7 @@ auth.post('/login', async (c) => {
 
   // No maxAge or expires, so the browser drops the cookie when it closes (R8)
   setCookie(c, COOKIE_NAME, token, { httpOnly: true, secure: true, sameSite: 'Lax', path: '/' })
+  await clearAttempts(c.env.DB, limitKey)
   return c.json({ user: publicUser(found.user) })
 })
 
