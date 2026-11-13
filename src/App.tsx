@@ -286,10 +286,12 @@ function Home({ go }: { go: (view: View) => void }) {
           <p>like what you see? choose a category for more</p>
         </section>
 
+        {/* Hidden until the stack icons are redone for Cloudflare and SQLite
         <section className="stack">
           <h2>this website<br />was made with:</h2>
           <div></div>
         </section>
+        */}
       </main>
       <Footer go={go} />
     </>

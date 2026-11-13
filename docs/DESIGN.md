@@ -430,7 +430,7 @@ Every page has its own URL, works with the back button, and can be bookmarked or
 
 | # | Path | Page | Access | Data | Milestone |
 |---|---|---|---|---|---|
-| 1 | `/` | **Home**: intro, about, showcase, stack | Public | static | exists |
+| 1 | `/` | **Home**: intro, about, showcase, stack (hidden until its icons are redone) | Public | static | exists |
 | 2 | `/work/:category` | **Work**: Programming, Design or Illustration list | Public | `loader` → `/api/work?category=` | 2–3 |
 | 3 | `/work/item/:slug` | **Work Detail**: full description and specs | Public | `loader` → `/api/work/:slug` | 3 |
 | 4 | `/contact` | **Contact**: message form | Public | `action` → `/api/messages` | 6 (page exists from 3) |
