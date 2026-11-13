@@ -3,7 +3,7 @@
 **Author:** Amari Booth
 **Status:** Draft
 **Course:** Web Programming, final project. **Due 2026-12-01.**
-**Last updated:** 2026-10-29
+**Last updated:** 2026-11-13
 **Related:** [Project proposal](./Web%20Programming%20Project%20Proposal.pdf) · [Design system](../DESIGN_SYSTEM.md)
 
 ---
@@ -60,12 +60,12 @@ This project is also my **Web Programming final**. Every course requirement is m
 | UI | React 19 single-page app, TypeScript 5.9 (compiled to JavaScript) |
 | Build / dev | Vite 8, pnpm 10, Node 22 (pinned in `.mise.toml`) |
 | Styling | Tailwind CSS v4 + custom CSS using design tokens (`src/design-system.css`) |
-| Routing | `#hash` view switching inside `App.tsx` (`#programming`, `#design`, `#illustration`) |
+| Routing | `#hash` view switching inside `App.tsx` (`#programming`, `#design`, `#illustration`, `#login`) |
 | Content | Hardcoded in `src/data/work.ts`; images in `public/assets/` (PNGs in Git LFS) |
 | Fonts | Self-hosted *Just Me Again Down Here* (`public/fonts/`) |
-| Backend / DB / Auth | None |
+| Backend / DB / Auth | Cloudflare Worker + Hono (`api/`), local D1 with the auth tables (`migrations/0001_auth.sql`), and working login, sessions, logout, rate limit and Origin check (§7). Work content is not in D1 yet. |
 | Hosting | Not yet deployed |
-| Tooling | oxfmt (format), `tsc --noEmit` (typecheck) |
+| Tooling | oxfmt (format), `tsc --noEmit` across four TypeScript projects (typecheck), Vitest in the Workers runtime (`pnpm test`) |
 
 It was originally exported from Figma Make and has since been cleaned up: Figma tooling removed, assets renamed, font self-hosted. A full-page screenshot diff (Playwright, desktop and mobile) has confirmed the site looks pixel-identical after each refactor. This technique carries forward as the visual regression check in §11.
 
@@ -93,7 +93,7 @@ These decisions are **[Decided]**, made in planning, or **[Recommended]**, defau
 | Spam protection | **Cloudflare Turnstile** + honeypot field + rate limiting | Recommended |
 | Email alerts | **Resend** (HTTP API, works from Workers) | Recommended |
 | Local dev | **`@cloudflare/vite-plugin`**: Vite runs the Worker locally, with local D1 and R2 | Recommended |
-| Testing | **Vitest** (`@cloudflare/vitest-pool-workers`) + **Playwright** (end-to-end + visual regression) | Recommended |
+| Testing | **Vitest 4** (`@cloudflare/vitest-plugin`, the renamed successor of `@cloudflare/vitest-pool-workers`) + **Playwright** (end-to-end + visual regression) | Recommended |
 
 **Why Cloudflare.**
 - Hono was designed for Workers, so the API needs no adapter.
@@ -111,27 +111,27 @@ These decisions are **[Decided]**, made in planning, or **[Recommended]**, defau
 
 ```mermaid
 flowchart LR
-  subgraph Browser
-    SPA["React SPA<br/>(React Router)"]
-  end
-  subgraph Cloudflare
-    subgraph Worker["Worker"]
-      Assets["Static assets<br/>(Vite build)"]
-      API["Hono app<br/>/api/*, /media/*"]
+    subgraph Browser
+        SPA["React SPA<br/>(React Router)"]
     end
-    D1[("D1<br/>(SQLite)")]
-    R2[("R2<br/>(images)")]
-    Turnstile["Turnstile"]
-  end
-  Resend["Resend<br/>(email)"]
+    subgraph Cloudflare
+        subgraph Worker["Worker"]
+            Assets["Static assets<br/>(Vite build)"]
+            API["Hono app<br/>/api/*, /media/*"]
+        end
+        D1[("D1<br/>(SQLite)")]
+        R2[("R2<br/>(images)")]
+        Turnstile["Turnstile"]
+    end
+    Resend["Resend<br/>(email)"]
 
-  SPA -- "HTML/JS/CSS" --> Assets
-  SPA -- "fetch JSON + session cookie" --> API
-  SPA -- "img src=/media/..." --> API
-  API -- "SQL (prepared statements)" --> D1
-  API -- "get / put / delete" --> R2
-  API -- "verify token" --> Turnstile
-  API -- "new-message alert" --> Resend
+    SPA -- "HTML/JS/CSS" --> Assets
+    SPA -- "fetch JSON + session cookie" --> API
+    SPA -- "img src=/media/..." --> API
+    API -- "SQL (prepared statements)" --> D1
+    API -- "get / put / delete" --> R2
+    API -- "verify token" --> Turnstile
+    API -- "new-message alert" --> Resend
 ```
 
 **Request flow.** A single Worker handles every request on the domain:
@@ -153,16 +153,16 @@ The browser sends the session cookie automatically, because the site, API and im
 ```jsonc
 // wrangler.jsonc (sketch)
 {
-  "name": "amari-portfolio",
-  "main": "api/worker.ts",
-  "compatibility_date": "2026-10-01",
-  "assets": {
-    "directory": "./dist/client",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/media/*"]
-  },
-  "d1_databases": [{ "binding": "DB", "database_name": "portfolio", "database_id": "<from wrangler d1 create>" }],
-  "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "portfolio-images" }]
+    "name": "amari-portfolio",
+    "main": "api/worker.ts",
+    "compatibility_date": "2026-10-01",
+    "assets": {
+        "directory": "./dist/client",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": ["/api/*", "/media/*"]
+    },
+    "d1_databases": [{ "binding": "DB", "database_name": "portfolio", "database_id": "<from wrangler d1 create>" }],
+    "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "portfolio-images" }]
 }
 ```
 
@@ -171,7 +171,8 @@ Bindings arrive in handlers as `c.env.DB` and `c.env.IMAGES`, typed by `wrangler
 ### 4.2 Local development
 - **One dev server.** `pnpm dev` runs Vite with `@cloudflare/vite-plugin`, which runs the Worker inside the dev server. The frontend, API, D1 and R2 are all served from `localhost:8443`, with hot reload.
 - **Local data.** D1 and R2 are simulated on disk under `.wrangler/`, which is gitignored. No Docker and no cloud account are needed to develop.
-- **Setup.** `pnpm db:migrate:local` then `pnpm db:seed:local` set up the schema and load the current portfolio content.
+- **Setup.** `pnpm db:migrate:local` then `pnpm db:seed:local` set up the schema and load the current portfolio content. `pnpm user:create` adds a login account (§7.1).
+- **Tests.** `pnpm test` runs Vitest once; `pnpm test:watch` reruns on save. Tests get their own empty D1 with the migrations applied, never the dev database.
 - **Secrets.** Local secrets go in `.dev.vars`, which is gitignored. A committed `.dev.vars.example` documents every variable.
 
 ---
@@ -188,61 +189,63 @@ D1 is SQLite. Conventions:
 
 ### 5.1 Tables
 
+Auth was built before the work tables, so migration numbers follow build order: `0001_auth.sql` exists and is applied, and `0002_work.sql` comes with milestones 1–2.
+
 ```sql
--- 0001_work.sql (milestone 1)
+-- 0002_work.sql (milestone 1)
 CREATE TABLE work_item (
-  id          INTEGER PRIMARY KEY,
-  slug        TEXT NOT NULL UNIQUE,
-  title       TEXT NOT NULL,
-  category    TEXT NOT NULL CHECK (category IN ('programming', 'design', 'illustration', 'game')),
-  purpose     TEXT NOT NULL CHECK (purpose IN ('personal', 'school', 'commission', 'professional')),
-  created_on  TEXT,                                        -- 'YYYY-MM-DD', when the work was made
-  summary     TEXT NOT NULL DEFAULT '',                    -- hover card / card text
-  body_md     TEXT NOT NULL DEFAULT '',                    -- full description + specs (Markdown)
-  tools       TEXT NOT NULL DEFAULT '[]' CHECK (JSON_VALID(tools)),   -- JSON array of strings
-  image_src   TEXT NOT NULL,                               -- '/assets/x.png' (repo) or '/media/<key>' (R2)
-  image_alt   TEXT NOT NULL,
-  links       TEXT NOT NULL DEFAULT '{}' CHECK (JSON_VALID(links)),   -- { github?, website?, devpost? }
-  sort_order  INTEGER NOT NULL DEFAULT 0,
-  published   INTEGER NOT NULL DEFAULT 1 CHECK (published IN (0, 1)),
-  created_at  TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  updated_at  TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    id          INTEGER PRIMARY KEY,
+    slug        TEXT NOT NULL UNIQUE,
+    title       TEXT NOT NULL,
+    category    TEXT NOT NULL CHECK (category IN ('programming', 'design', 'illustration', 'game')),
+    purpose     TEXT NOT NULL CHECK (purpose IN ('personal', 'school', 'commission', 'professional')),
+    created_on  TEXT,                                        -- 'YYYY-MM-DD', when the work was made
+    summary     TEXT NOT NULL DEFAULT '',                    -- hover card / card text
+    body_md     TEXT NOT NULL DEFAULT '',                    -- full description + specs (Markdown)
+    tools       TEXT NOT NULL DEFAULT '[]' CHECK (JSON_VALID(tools)),   -- JSON array of strings
+    image_src   TEXT NOT NULL,                               -- '/assets/x.png' (repo) or '/media/<key>' (R2)
+    image_alt   TEXT NOT NULL,
+    links       TEXT NOT NULL DEFAULT '{}' CHECK (JSON_VALID(links)),   -- { github?, website?, devpost? }
+    sort_order  INTEGER NOT NULL DEFAULT 0,
+    published   INTEGER NOT NULL DEFAULT 1 CHECK (published IN (0, 1)),
+    created_at  TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated_at  TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 CREATE INDEX work_item_listing ON work_item (category, published, sort_order);
 
--- 0002_auth.sql (milestone 4)
+-- 0001_auth.sql (milestone 4, built first)
 CREATE TABLE user_account (
-  id            INTEGER PRIMARY KEY,
-  email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
-  display_name  TEXT NOT NULL,               -- shown in the nav when logged in (R7)
-  password_hash TEXT NOT NULL,               -- 'pbkdf2-sha256$<iterations>$<salt b64>$<hash b64>'
-  created_at    TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    id            INTEGER PRIMARY KEY,
+    email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    display_name  TEXT NOT NULL,               -- shown in the nav when logged in (R7)
+    password_hash TEXT NOT NULL,               -- 'pbkdf2-sha256$<iterations>$<salt b64>$<hash b64>'
+    created_at    TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
 CREATE TABLE session (
-  id_hash      TEXT PRIMARY KEY,             -- SHA-256 of the cookie token; raw token never stored
-  user_id      INTEGER NOT NULL REFERENCES user_account(id) ON DELETE CASCADE,
-  created_at   TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  expires_at   TEXT NOT NULL,                -- server-side safety cap only; the cookie itself ends with the browser (§7.1)
-  user_agent   TEXT
+    id_hash      TEXT PRIMARY KEY,             -- SHA-256 of the cookie token; raw token never stored
+    user_id      INTEGER NOT NULL REFERENCES user_account(id) ON DELETE CASCADE,
+    created_at   TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    expires_at   TEXT NOT NULL,                -- server-side safety cap only; the cookie itself ends with the browser (§7.1)
+    user_agent   TEXT
 );
 CREATE INDEX session_expiry ON session (expires_at);
 
 CREATE TABLE rate_limit (
-  key          TEXT PRIMARY KEY,             -- e.g. 'login:<ip_hash>', 'message:<ip_hash>'
-  count        INTEGER NOT NULL,
-  window_start TEXT NOT NULL
+    key          TEXT PRIMARY KEY,             -- e.g. 'login:<ip_hash>', 'message:<ip_hash>'
+    count        INTEGER NOT NULL,
+    window_start TEXT NOT NULL
 );
 
 -- 0003_messages.sql (milestone 6)
 CREATE TABLE message (
-  id          INTEGER PRIMARY KEY,
-  name        TEXT NOT NULL,
-  email       TEXT NOT NULL,
-  body        TEXT NOT NULL,
-  read_at     TEXT,
-  ip_hash     TEXT,                          -- for rate limiting / abuse review, not raw IP
-  created_at  TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    id          INTEGER PRIMARY KEY,
+    name        TEXT NOT NULL,
+    email       TEXT NOT NULL,
+    body        TEXT NOT NULL,
+    read_at     TEXT,
+    ip_hash     TEXT,                          -- for rate limiting / abuse review, not raw IP
+    created_at  TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 CREATE INDEX message_recent ON message (created_at DESC);
 ```
@@ -281,7 +284,7 @@ CREATE INDEX message_recent ON message (created_at DESC);
 
 ## 6. API Design
 
-The API is REST over JSON under `/api`. Request bodies are validated with Zod, and errors use a consistent shape: `{ error: { code, message } }`. 🔒 marks routes that require a logged-in session.
+The API is REST over JSON under `/api`. Request bodies are validated with Zod (the auth routes check their two fields by hand for now; Zod arrives with the work routes), and errors use a consistent shape: `{ error: { code, message } }`. 🔒 marks routes that require a logged-in session.
 
 | Method | Path | Purpose | Milestone |
 |---|---|---|---|
@@ -299,7 +302,7 @@ The API is REST over JSON under `/api`. Request bodies are validated with Zod, a
 | GET | `/media/:key+` | Stream an image from R2 (edge-cached, immutable) | 5 |
 | **Auth** ||||
 | POST | `/api/auth/login` | Email + password, which sets the session cookie and returns `{ user: { name, email } }`. Rate-limited. | 4 |
-| POST | `/api/auth/logout` 🔒 | Deletes the session and clears the cookie | 4 |
+| POST | `/api/auth/logout` 🔒 | Deletes the session and clears the cookie. Until `requireUser` exists it also succeeds without a session, which is harmless. | 4 |
 | GET | `/api/auth/me` | `{ user: { name, email } }`, or `{ user: null }` when logged out. The nav uses this to show the name (R7). | 4 |
 | **Messages** ||||
 | POST | `/api/messages` | Visitor form submission (Turnstile + honeypot + rate limit) | 6 |
@@ -310,18 +313,18 @@ The API is REST over JSON under `/api`. Request bodies are validated with Zod, a
 
 ```json
 {
-  "items": [
-    {
-      "slug": "avision",
-      "title": "AVision — Hacklanta '26, Social Good",
-      "category": "programming",
-      "purpose": "personal",
-      "summary": "AVision lets anyone in Atlanta photograph an accessibility problem...",
-      "tools": ["React 19", "Vite", "Tailwind", "Leaflet", "FastAPI", "Supabase", "Claude", "Auth0"],
-      "image": { "src": "/assets/avision-program.png", "alt": "AVision interface" },
-      "links": {}
-    }
-  ]
+    "items": [
+        {
+            "slug": "avision",
+            "title": "AVision — Hacklanta '26, Social Good",
+            "category": "programming",
+            "purpose": "personal",
+            "summary": "AVision lets anyone in Atlanta photograph an accessibility problem...",
+            "tools": ["React 19", "Vite", "Tailwind", "Leaflet", "FastAPI", "Supabase", "Claude", "Auth0"],
+            "image": { "src": "/assets/avision-program.png", "alt": "AVision interface" },
+            "links": {}
+        }
+    ]
 }
 ```
 
@@ -362,10 +365,15 @@ The API is REST over JSON under `/api`. Request bodies are validated with Zod, a
 - **Logout:** the "log out" button in the nav calls `POST /api/auth/logout`. That deletes the session row and sends `Set-Cookie: session=; Max-Age=0` to clear the cookie, and the UI returns to the home page. Changing a password deletes all of that account's sessions.
 - **Timing:** verify against a dummy hash when the email isn't found, and compare hashes in constant time. Return one generic error, "Invalid email or password".
 - **Brute force:** at most 5 failed logins per IP hash per 15 minutes, using the `rate_limit` table. The visitor IP comes from the `CF-Connecting-IP` header.
+  - The key is `login:` + SHA-256 of the IP. The limit is checked before the password, so a blocked attempt gets 429 with `Retry-After` even when the password is right.
+  - Failures are counted with one atomic upsert (`INSERT ... ON CONFLICT DO UPDATE`), and a window older than 15 minutes restarts at 1. A successful login deletes the row.
+  - Known limit: the check and the count are separate steps, so a burst of simultaneous requests can get slightly more than 5 tries.
 
 ### 7.2 CSRF
 - `SameSite=Lax` already stops cross-site POSTs from carrying the cookie.
 - **Defense in depth:** every state-changing request must send an `Origin` header matching the site's origin, and a `Content-Type` of `application/json` (or `multipart/form-data` for `/api/uploads` only). The middleware rejects anything else.
+  - Implemented in `api/middleware/origin.ts` and mounted on `/api/*`: a wrong or missing `Origin` gets 403 `bad_origin`, and a non-JSON body gets 415. GET, HEAD and OPTIONS skip it.
+  - Middleware only protects routes registered after it, so `app.use(...)` must stay above `app.route(...)` in `worker.ts`. A test covers this.
 
 ### 7.3 Untrusted content
 - **Markdown** (work descriptions) is rendered with `react-markdown` + `rehype-sanitize`. Raw HTML is disabled, and outbound links get `rel="noopener noreferrer" target="_blank"`.
@@ -450,8 +458,6 @@ That's **9 pages: 5 public and 4 that require login** (R4, R5). Pages 1–3 and 
   This is a deliberate visual addition, styled with the existing nav tokens, and only logged-in users see it.
 - **Contact page:** the "contact me" nav button goes to `/contact`. The footer keeps the email link and adds a link to the form.
 - **Old links:** hash links such as `/#design` redirect to `/work/design`, via a tiny check of `location.hash` on load.
-
-- **Old links:** hash links such as `/#design` redirect to `/work/design`, via a tiny check of `location.hash` on load.
 - **SPA fallback:** handled by Workers Static Assets (`not_found_handling: "single-page-application"`).
 - **Code splitting:** the admin pages, including the Markdown preview, are lazy-loaded with `React.lazy`, so visitors never download admin code.
 
@@ -459,26 +465,30 @@ That's **9 pages: 5 public and 4 that require login** (R4, R5). Pages 1–3 and 
 
 ```
 src/                     React app (unchanged location)
-  main.tsx, router.tsx
-  pages/                 Home, WorkCategory, WorkDetail, Contact, Login, admin/{Dashboard, ManageWork, WorkEditor, Inbox}
-  components/            Nav (with user name + log out), Footer, Gallery, ProjectList, LinkIcons, MarkdownView, ImageUpload, ...
-  lib/                   api client (typed fetch), auth context + useUser hook, formatters
-  styles/                split from index.css by component (cleanup Part 5)
+    main.tsx, router.tsx
+    pages/                 Home, WorkCategory, WorkDetail, Contact, Login, admin/{Dashboard, ManageWork, WorkEditor, Inbox}
+    components/            Nav (with user name + log out), Footer, Gallery, ProjectList, LinkIcons, MarkdownView, ImageUpload, ...
+    lib/                   api client (typed fetch), auth.tsx (AuthProvider + useAuth hook), formatters
+    styles/                split from index.css by component (cleanup Part 5)
 shared/
-  schemas.ts             Zod schemas + inferred types used by BOTH src/ and api/
+    schemas.ts             Zod schemas + inferred types used by BOTH src/ and api/
 api/
-  worker.ts              Worker entry: exports the Hono app's fetch + scheduled (cron) handlers
-  app.ts                 Hono app: middleware + route mounting
-  routes/                health.ts, work.ts, uploads.ts, media.ts, auth.ts, messages.ts
-  middleware/            session.ts, requireUser.ts, rateLimit.ts, origin.ts, headers.ts, errors.ts
-  db/                    work.ts, sessions.ts, messages.ts                 (D1-specific)
-  services/              images.ts (R2), email.ts (Resend), turnstile.ts, password.ts
-migrations/              0001_work.sql, 0002_auth.sql, ... (wrangler d1 migrations)
+    worker.ts              Worker entry: exports the Hono app's fetch + scheduled (cron) handlers
+    app.ts                 Hono app: middleware + route mounting
+    routes/                health.ts, work.ts, uploads.ts, media.ts, auth.ts, messages.ts
+    middleware/            session.ts, requireUser.ts, origin.ts, headers.ts, errors.ts
+    db/                    users.ts, sessions.ts, rate-limits.ts, work.ts, messages.ts   (D1-specific)
+    services/              password.ts, session-token.ts, images.ts (R2), email.ts (Resend), turnstile.ts
+migrations/              0001_auth.sql, 0002_work.sql, ... (wrangler d1 migrations)
 seed/                    work.json (generated once from today's work.ts)
 scripts/                 seed.ts, create-user.ts, copy-assets-to-r2.ts
+test/                    Vitest files (*.test.ts), apply-migrations.ts setup, env.d.ts; visual/ later
+vitest.config.ts
 wrangler.jsonc
 .dev.vars.example
 ```
+
+**Built so far:** `api/worker.ts` (the Hono app with the health route; `app.ts` isn't split out yet), `routes/auth.ts`, `middleware/origin.ts`, `db/users.ts`, `db/sessions.ts`, `db/rate-limits.ts`, `services/password.ts`, `services/session-token.ts`, `src/lib/auth.tsx` and `scripts/create-user.ts`. The rate limiter lives in `db/rate-limits.ts` and is called from the login route, not from a separate middleware. The rest of the tree is planned.
 
 `shared/schemas.ts` is the contract between frontend and backend. A field that changes there changes in both places, and the type checker catches anything that drifts.
 
@@ -511,7 +521,7 @@ wrangler.jsonc
 ## 11. Testing Strategy
 
 - **Unit (Vitest):** row-to-API mappers, slug generation, Zod schemas, password hashing and verification, session token handling, rate limiter, upload type sniffing.
-- **Worker integration (`@cloudflare/vitest-pool-workers`):** tests run inside the real Workers runtime, with isolated local D1 and R2 for each test. Migrations are applied in setup. Cover:
+- **Worker integration (`@cloudflare/vitest-plugin`):** tests run inside the real Workers runtime, with isolated local D1 and R2. `vitest.config.ts` reads `migrations/`, and `test/apply-migrations.ts` applies them in setup. Cover:
   - work listing and filtering;
   - 404s;
   - upload → `/media` round-trip;
@@ -527,8 +537,9 @@ wrangler.jsonc
   - Log out → `/admin` redirects to `/login` (R8).
   - A visitor sends a message → it appears in the inbox.
   - Visit all 9 routes directly by URL → each renders (R4).
-- **Visual regression (Playwright):** the existing full-page screenshot diff (desktop 1440px and mobile 375px), now in the repo under `tests/visual/`.
+- **Visual regression (Playwright):** the existing full-page screenshot diff (desktop 1440px and mobile 375px), now in the repo under `test/visual/`.
   - It proves the move from `work.ts` to D1 changes nothing visually: the seeded data must render identically to today's hardcoded data.
+- **Written so far (20 tests):** `test/password.test.ts` and `test/session-token.test.ts` (unit), `test/health.test.ts`, and `test/auth.test.ts`. The auth tests cover login, the cookie flags (HttpOnly, Secure, SameSite=Lax, no Max-Age or Expires), case-insensitive email, identical errors for a wrong password and an unknown email, `/me`, logout invalidating the old cookie, the lockout and its reset, and the Origin and Content-Type checks. Each was confirmed to fail when the code it covers is broken.
 - **CI:** GitHub Actions runs `typecheck`, `format --check`, Vitest and Playwright on every PR, then deploys a preview.
 
 ---
@@ -540,7 +551,7 @@ The schedule runs backwards from the **2026-12-01** due date. It has a buffer be
 | # | Milestone | Target | Done when | Requirements |
 |---|---|---|---|---|
 | 0 | **Frontend cleanup** | Nov 1 | Data layer simplified. The component split and CSS refactor are folded into milestone 3, where the routing work touches the same code. | n/a |
-| 1 | **Worker + D1 skeleton** | Nov 5 | `wrangler.jsonc`, Cloudflare Vite plugin, Hono app with `/api/health`, `0001_work.sql`, `seed/work.json` generated from `work.ts`, local migrate + seed scripts | R1 |
+| 1 | **Worker + D1 skeleton** | Nov 5 | `wrangler.jsonc`, Cloudflare Vite plugin, Hono app with `/api/health`, `0002_work.sql`, `seed/work.json` generated from `work.ts`, local migrate + seed scripts | R1 |
 | 2 | **Portfolio fetched from the API** | Nov 9 | `GET /api/work` + `/api/work/:slug`; work pages load from the API; `src/data/work.ts` deleted; visual regression pixel-identical | R1 |
 | 3 | **Routing + first deploy** | Nov 13 | React Router with real paths for pages 1–5, `/#hash` redirects, Work Detail page, Contact page shell; live on `workers.dev` via GitHub Actions | R4 |
 | 4 | **Accounts + sessions** | Nov 18 | `user_account` + `session`, `pnpm user:create`, Login page, browser-session cookie, logout, `requireUser`, Dashboard with name, nav shows "hi, *name*" + log out, rate-limited login, tests | R5, R7, R8 |
@@ -549,6 +560,8 @@ The schedule runs backwards from the **2026-12-01** due date. It has a buffer be
 | 7 | **Buffer + submission** | Nov 30 | Run the requirements checklist (§1.1) on the deployed site; fix gaps; demo account created for the instructor; submit | all |
 | — | *Stretch:* polish | after Dec 1 | Custom domain, drag-to-reorder, OG meta injection, existing images copied to R2, CSP tuning | n/a |
 | — | ~~Blog~~ | n/a | Cancelled (§15) | n/a |
+
+**Progress (2026-11-13):** milestone 4 was started first and is mostly done: the tables, `pnpm user:create`, the login page wired to the API, the browser-session cookie, logout, "hi, *name*" in the nav, the rate-limited login and its tests. Still open in milestone 4: `requireUser`, the Dashboard and the R8 browser-close Playwright test. Milestone 1 is partly done (`wrangler.jsonc`, the Cloudflare Vite plugin and the Hono app with `/api/health` exist; the work table, seed and seed scripts don't yet). Milestones 2–3 haven't started.
 
 **Critical path:** milestones 1 → 2 → 4 → 5. These carry the database, login, name display, session and CRUD requirements. If time runs short, cut inbox scope first (Resend, then Turnstile), never these.
 
@@ -590,25 +603,25 @@ This section keeps the design that was planned, so reviving it is an additive ch
 
 ```sql
 CREATE TABLE post (
-  id            INTEGER PRIMARY KEY,
-  slug          TEXT NOT NULL UNIQUE,
-  title         TEXT NOT NULL,
-  excerpt       TEXT NOT NULL DEFAULT '',
-  body_md       TEXT NOT NULL,
-  cover_src     TEXT,
-  status        TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
-  published_at  TEXT,
-  like_count    INTEGER NOT NULL DEFAULT 0,  -- denormalized for fast reads
-  created_at    TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  updated_at    TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    id            INTEGER PRIMARY KEY,
+    slug          TEXT NOT NULL UNIQUE,
+    title         TEXT NOT NULL,
+    excerpt       TEXT NOT NULL DEFAULT '',
+    body_md       TEXT NOT NULL,
+    cover_src     TEXT,
+    status        TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
+    published_at  TEXT,
+    like_count    INTEGER NOT NULL DEFAULT 0,  -- denormalized for fast reads
+    created_at    TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated_at    TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 CREATE INDEX post_published ON post (status, published_at DESC);
 
 CREATE TABLE post_like (
-  post_id     INTEGER NOT NULL REFERENCES post(id) ON DELETE CASCADE,
-  visitor_id  TEXT NOT NULL,                 -- UUID from the anonymous visitor cookie
-  created_at  TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  PRIMARY KEY (post_id, visitor_id)          -- enforces "like once" per device
+    post_id     INTEGER NOT NULL REFERENCES post(id) ON DELETE CASCADE,
+    visitor_id  TEXT NOT NULL,                 -- UUID from the anonymous visitor cookie
+    created_at  TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    PRIMARY KEY (post_id, visitor_id)          -- enforces "like once" per device
 );
 ```
 
