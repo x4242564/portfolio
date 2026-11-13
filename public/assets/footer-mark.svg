@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The favicon artwork, always white (the ink color token) for the dark footer. favicon.svg switches to dark ink in light mode -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+    <g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="10">
+        <path stroke-linejoin="round" d="M21.14,26.08C21.14,6.94,60-.21,60,29.72c0,20.02-36.44,29.71-38.86,30.03h77.72v36.07"/>
+        <line stroke-miterlimit="10" x1="98.86" y1="9.48" x2="98.86" y2="59.75"/>
+        <path stroke-linejoin="round" d="M21.14,73.85c6.91-11.02,69.39-26,69.39,3.67,0,25.98-69.39,11.43-69.39,33.01h77.72"/>
+    </g>
+</svg>

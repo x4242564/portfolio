@@ -60,23 +60,27 @@ function Footer({ go }: { go: (view: View) => void }) {
         <footer id="contact">
             <div>
                 <div>
-                    <p>Contact Me</p>
+                    <p>Contact</p>
                     <a href="mailto:amaridb10@gmail.com">amaridb10@gmail.com</a>
                     <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram">
                         <img src={`${A}instagram-icon.svg`} alt="" />
                     </a>
                 </div>
-                {!user && (
-                    <a
-                        href="#login"
-                        onClick={(event) => {
-                            event.preventDefault()
-                            go('login')
-                        }}
-                    >
-                        log in
-                    </a>
-                )}
+                <div className="footer-credit">
+                    <img src={`${A}footer-mark.svg`} alt="" className="footer-mark" />
+                    <p>© 2026 Amari Booth. All rights reserved. Designed and built by me in Atlanta, GA.</p>
+                    {!user && (
+                        <a
+                            href="#login"
+                            onClick={(event) => {
+                                event.preventDefault()
+                                go('login')
+                            }}
+                        >
+                            log in
+                        </a>
+                    )}
+                </div>
             </div>
         </footer>
     )
@@ -253,7 +257,18 @@ function Home({ go }: { go: (view: View) => void }) {
                         <h1>Amari Booth</h1>
                         <div>
                             <p>welcome to my website</p>
-                            <button onClick={() => go('programming')}>View <u>my work</u></button>
+                            <p className="home-cta">
+                                View{' '}
+                                <a
+                                    href="#programming"
+                                    onClick={(event) => {
+                                        event.preventDefault()
+                                        go('programming')
+                                    }}
+                                >
+                                    my work
+                                </a>
+                            </p>
                         </div>
                     </div>
                     <img src={`${A}42-monogram.svg`} alt="Amari Booth monogram" className="monogram" />

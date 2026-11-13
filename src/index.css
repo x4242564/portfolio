@@ -94,7 +94,9 @@ footer {
     min-height: 48.75rem;
 }
 .home-copy h1, .home-copy p { font-size: var(--text-title-md); line-height: var(--leading-tight); }
-.home-copy button { min-height: var(--control-min-size); font-size: var(--text-title-sm); text-align: left; }
+.home-copy .home-cta { font-size: var(--text-title-sm); }
+.home-cta a { text-decoration: underline; }
+.home-cta a:hover { color: var(--color-text-secondary); }
 .monogram { width: min(19.375rem, 28vw); max-height: 51.875rem; }
 
 .home-main { display: flex; flex-direction: column; gap: var(--section-gap-lg); padding-top: var(--section-gap-lg); }
@@ -297,7 +299,16 @@ footer {
     font-size: var(--text-body);
 }
 footer > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-8); align-items: start; width: 100%; position: relative; }
-footer > div > a { grid-column: 4; justify-self: end; }
+footer .footer-credit {
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    gap: var(--space-2);
+    grid-column: 3 / 5;
+    text-align: right;
+}
+footer .footer-credit p { font-size: var(--text-body); color: var(--color-text-secondary); }
+footer img.footer-mark { width: var(--space-12); height: var(--space-12); margin-top: 0; }
 footer .contact { display: flex; flex-direction: column; align-items: start; }
 footer p { font-family: var(--font-display); font-size: var(--text-display-ui); }
 footer a { min-height: var(--control-min-size); color: var(--color-text-secondary); text-decoration: underline; }
