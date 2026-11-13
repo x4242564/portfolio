@@ -12,5 +12,5 @@
         "skipLibCheck" : true,
         "isolatedModules" : true
     },
-    "include" : ["scripts"]
+    "include" : ["scripts", "vitest.config.ts"]
 }
