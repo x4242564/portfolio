@@ -60,7 +60,7 @@ Content is fluid up to `--content-max` (1440px); prose is limited to `--content-
 - **Work tabs:** three flexible organic surfaces; active text is white, inactive text is muted.
 - **Project card:** artwork and details in two columns; image uses the heavy charcoal frame. Stack on mobile.
 - **Gallery:** responsive wrapping flex layout that preserves original artwork aspect ratios.
-- **Footer/contact:** organic background artwork, direct email link, social icon, and a log in link that is hidden while logged in.
+- **Footer/contact:** organic background artwork, direct email link, social icon, and a right-aligned credit block spanning the last two columns: the monogram mark (an always-white copy of the favicon), the copyright line in secondary text, and a log in link that is hidden while logged in.
 - **Login form:** labels and inputs in a two-column grid on a swirl-textured panel, with a pill submit button below. Stacks to one column on mobile. Errors appear as secondary-color text between the panel and the button; while a request is pending the button reads "logging in…" in the disabled text color.
 
 ## Usage rule
