@@ -1,37 +1,37 @@
 {
-  "name": "amari-portfolio",
-  "private": true,
-  "version": "1.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.worker.json && tsc -p tsconfig.scripts.json && tsc -p tsconfig.tests.json",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "format": "oxfmt",
-    "db:migrate:local": "wrangler d1 migrations apply portfolio --local",
-    "user:create": "node ./scripts/create-user.ts"
-  },
-  "dependencies": {
-    "hono": "^4.13.16",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
-  },
-  "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.67.0",
-    "@cloudflare/vitest-plugin": "^1.8.1",
-    "@tailwindcss/vite": "^4.0.0",
-    "@types/node": "^22.0.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^6.0.0",
-    "oxfmt": "^0.2.0",
-    "tailwindcss": "^4.0.0",
-    "typescript": "^5.7.0",
-    "vite": "^8.0.5",
-    "vitest": "^4.1.12",
-    "wrangler": "^4.157.0"
-  }
+    "name": "amari-portfolio",
+    "private": true,
+    "version": "1.0.0",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview",
+        "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.worker.json && tsc -p tsconfig.scripts.json && tsc -p tsconfig.tests.json",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "format": "oxfmt",
+        "db:migrate:local": "wrangler d1 migrations apply portfolio --local",
+        "user:create": "node ./scripts/create-user.ts"
+    },
+    "dependencies": {
+        "hono": "^4.13.16",
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0"
+    },
+    "devDependencies": {
+        "@cloudflare/vite-plugin": "^1.67.0",
+        "@cloudflare/vitest-plugin": "^1.8.1",
+        "@tailwindcss/vite": "^4.0.0",
+        "@types/node": "^22.0.0",
+        "@types/react": "^19.0.0",
+        "@types/react-dom": "^19.0.0",
+        "@vitejs/plugin-react": "^6.0.0",
+        "oxfmt": "^0.78.0",
+        "tailwindcss": "^4.0.0",
+        "typescript": "^5.7.0",
+        "vite": "^8.0.5",
+        "vitest": "^4.1.12",
+        "wrangler": "^4.157.0"
+    }
 }

@@ -11,15 +11,15 @@ import { cloudflare } from "@cloudflare/vite-plugin"
 // Vite config: https://vitejs.dev/config/
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), cloudflare()],
+    plugins: [react(), tailwindcss(), cloudflare()],
 
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
+    resolve: {
+        alias: {
+            "@": path.resolve(__dirname, "./src"),
+        },
     },
-  },
 
-  server: {
-    port: parseInt(process.env.PORT || "8443"),
-  },
+    server: {
+        port: parseInt(process.env.PORT || "8443"),
+    },
 })
