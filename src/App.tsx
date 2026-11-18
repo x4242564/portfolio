@@ -145,6 +145,9 @@ function Programming() {
     )
 }
 
+// Hover details are turned off for now; set to true to bring them back
+const SHOW_HOVER_DETAILS = false
+
 function HoverDetails({ item, x, y, alignLeft, alignAbove }: { item: VisualWorkItem; x: number; y: number; alignLeft: boolean; alignAbove: boolean }) {
     return (
         <aside
@@ -164,7 +167,7 @@ function Gallery({ type }: { type: 'design' | 'illustration' }) {
 
     const [hover, setHover] = useState<{ item: VisualWorkItem; x: number; y: number; alignLeft: boolean; alignAbove: boolean } | null>(null)
     const showDetails = (item: VisualWorkItem, event: PointerEvent<HTMLElement>) => {
-        if (event.pointerType === 'touch') return
+        if (!SHOW_HOVER_DETAILS || event.pointerType === 'touch') return
         setHover({
             item,
             x: event.clientX,
