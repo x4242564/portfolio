@@ -71,6 +71,10 @@ export const programmingWork = [
         description:
             'AVision lets anyone in Atlanta photograph an accessibility problem and post it as a public ticket. AI drafts the report and routes it to the right owner, while privacy protections blur faces, remove license plates, and strip location data. Community votes track each issue on a live map until it is resolved.',
         tools: ['React 19', 'Vite', 'Tailwind', 'Leaflet', 'FastAPI', 'Supabase', 'Claude', 'Auth0'],
+        links: {
+            website : "https://atlantamamdani.photo/",
+            devpost : "https://devpost.com/software/avision",
+        }
     }),
     new ProgrammingWorkItem({
         title: 'DIY Calculator',
@@ -78,6 +82,9 @@ export const programmingWork = [
         description:
             'A desktop calculator built on a math interpreter written from scratch in Python, without eval. A lexer, recursive-descent parser, and interpreter handle PEMDAS, parentheses, unary operators, saved answers, and a color-coded live execution log.',
         tools: ['Python', 'CustomTkinter', 'unittest', 'GitHub Actions'],
+        links: {
+            github : "https://github.com/x4242564/DIY-Calculator"
+        }
     }),
     new ProgrammingWorkItem({
         title: 'Employee Management System',
@@ -85,6 +92,9 @@ export const programmingWork = [
         description:
             'A Java and MySQL console application for managing employee records, payroll, role-based access, salary updates, pay reports, and normalized personnel data. Parameterized JDBC queries and environment-based connection settings keep access secure.',
         tools: ['Java', 'MySQL', 'JDBC'],
+        links: {
+            github : "https://github.com/x4242564/Employee-Management-System"
+        }
     }),
 ]
 
