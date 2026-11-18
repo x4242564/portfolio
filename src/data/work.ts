@@ -100,6 +100,20 @@ export const programmingWork = [
 
 export const designWork = [
     new DesignWorkItem({
+        title: 'ColorStack × NVIDIA',
+        image: 'nvidia-flyer.png',
+        alt: 'ColorStack NVIDIA Event Flyer',
+        description: 'Made for ColorStack at Georgia State University',
+        tools: ['Adobe Photoshop', 'Adobe Illustrator'],
+    }),
+    new DesignWorkItem({
+        title: 'Tech League Hackathon',
+        image: 'tech-league-hack-flyer.png',
+        alt: 'Tech League Champion Round Hackathon Flyer',
+        description: 'Made for ColorStack at Georgia State University',
+        tools: ['Adobe Photoshop', 'Adobe Illustrator'],
+    }),
+    new DesignWorkItem({
         title: 'ColorStack PrizePicks Flyer',
         image: 'prizepicks-flyer.png',
         alt: 'ColorStack PrizePicks event flyer',
@@ -119,20 +133,6 @@ export const designWork = [
         alt: 'Home Depot garden center advertisement',
         description: 'Made for Graphic Design course at the Academy for Advanced Studies',
         tools: ['Adobe Photoshop'],
-    }),
-    new DesignWorkItem({
-        title: 'ColorStack × NVIDIA',
-        image: 'nvidia-flyer.png',
-        alt: 'ColorStack NVIDIA Event Flyer',
-        description: 'Made for ColorStack at Georgia State University',
-        tools: ['Adobe Photoshop', 'Adobe Illustrator'],
-    }),
-    new DesignWorkItem({
-        title: 'Tech League Hackathon',
-        image: 'tech-league-hack-flyer.png',
-        alt: 'Tech League Champion Round Hackathon Flyer',
-        description: 'Made for ColorStack at Georgia State University',
-        tools: ['Adobe Photoshop', 'Adobe Illustrator'],
     }),
 ]
 
