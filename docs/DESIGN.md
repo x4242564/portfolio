@@ -476,7 +476,7 @@ api/
     worker.ts              Worker entry: exports the Hono app's fetch + scheduled (cron) handlers
     app.ts                 Hono app: middleware + route mounting
     routes/                health.ts, work.ts, uploads.ts, media.ts, auth.ts, messages.ts
-    middleware/            session.ts, requireUser.ts, origin.ts, headers.ts, errors.ts
+    middleware/            session.ts, require-user.ts, origin.ts, headers.ts, errors.ts
     db/                    users.ts, sessions.ts, rate-limits.ts, work.ts, messages.ts   (D1-specific)
     services/              password.ts, session-token.ts, images.ts (R2), email.ts (Resend), turnstile.ts
 migrations/              0001_auth.sql, 0002_work.sql, ... (wrangler d1 migrations)
@@ -488,7 +488,7 @@ wrangler.jsonc
 .dev.vars.example
 ```
 
-**Built so far:** `api/worker.ts` (the Hono app with the health route; `app.ts` isn't split out yet), `routes/auth.ts`, `middleware/origin.ts`, `db/users.ts`, `db/sessions.ts`, `db/rate-limits.ts`, `services/password.ts`, `services/session-token.ts`, `src/lib/auth.tsx` and `scripts/create-user.ts`. The rate limiter lives in `db/rate-limits.ts` and is called from the login route, not from a separate middleware. The rest of the tree is planned.
+**Built so far:** `api/worker.ts` (the Hono app with the health route; `app.ts` isn't split out yet), `api/types.ts` (the shared `AppEnv` type), `routes/auth.ts`, `middleware/origin.ts`, `middleware/session.ts`, `middleware/require-user.ts`, `db/users.ts`, `db/sessions.ts`, `db/rate-limits.ts`, `services/password.ts`, `services/session-token.ts`, `src/router.tsx` (routes for `/`, `/work/:category` and `/login`; pages still live in `src/App.tsx`, not `pages/`), `src/lib/auth.tsx` and `scripts/create-user.ts`. The rate limiter lives in `db/rate-limits.ts` and is called from the login route, not from a separate middleware. The rest of the tree is planned.
 
 `shared/schemas.ts` is the contract between frontend and backend. A field that changes there changes in both places, and the type checker catches anything that drifts.
 

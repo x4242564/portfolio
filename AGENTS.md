@@ -21,8 +21,9 @@ Use pnpm, not npm: npm can't install this project's dependencies.
 ## Project Structure
 
 - `index.html` - Vite HTML shell: page metadata, favicon, and the `#root` element that loads `src/main.tsx`
-- `src/main.tsx` - React entrypoint; imports `src/index.css` and mounts `src/App.tsx` into `#root`
-- `src/App.tsx` - Application component
+- `src/main.tsx` - React entrypoint; imports `src/index.css` and mounts the router inside `AuthProvider` into `#root`
+- `src/router.tsx` - React Router (data mode) route table: `/`, `/work/:category`, `/login`; also rewrites old `/#design`-style hash links to real URLs
+- `src/App.tsx` - The root layout (`App`, with `<Outlet />` and scroll restoration) and the page components (`Home`, `WorkPage`, `Login`)
 - `src/data/work.ts` - Portfolio content (programming, design, and illustration work)
 - `src/index.css` - Global CSS entrypoint: imports the design tokens and Tailwind, then the site styles
 - `src/design-system.css` - Design tokens (color, type, spacing, shape, motion) as CSS custom properties
@@ -30,9 +31,10 @@ Use pnpm, not npm: npm can't install this project's dependencies.
 - `DESIGN_SYSTEM.md` - Design principles and component patterns the styles follow
 - `vite.config.ts` - Vite configuration with React, Tailwind CSS v4 and Cloudflare plugins plus the `@` alias for `src`
 - `src/lib/auth.tsx` - `AuthProvider` and `useAuth()`: loads `/api/auth/me` once and exposes `user`, `login` and `logout`
-- `api/worker.ts` - Worker entry: the Hono app, the Origin check on `/api/*`, and route mounting
+- `api/worker.ts` - Worker entry: the Hono app, the middleware order (Origin check, session lookup, `requireUser` on `/api/admin/*`), and route mounting
+- `api/types.ts` - `AppEnv`, the Hono environment type every app, route and middleware shares (`Bindings` plus the `user` variable)
 - `api/routes/` - Route handlers (`auth.ts`: login, logout, me)
-- `api/middleware/` - Hono middleware (`origin.ts`: CSRF Origin and Content-Type check)
+- `api/middleware/` - Hono middleware (`origin.ts`: CSRF Origin and Content-Type check; `session.ts`: sets `c.var.user` from the session cookie; `require-user.ts`: 401 without a logged-in user)
 - `api/db/` - One module per table; the only place SQL is written. Values always go through `.bind()`
 - `api/services/` - Logic shared by the Worker and scripts (`password.ts`: PBKDF2 hashing; `session-token.ts`: tokens and their SHA-256)
 - `migrations/` - D1 migrations. Never edit one that has been applied; add a new file instead
