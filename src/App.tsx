@@ -62,9 +62,14 @@ function Footer({ go }: { go: (view: View) => void }) {
                 <div>
                     <p>Contact</p>
                     <a href="mailto:amaridb10@gmail.com">amaridb10@gmail.com</a>
-                    <a href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram">
-                        <img src={`${A}instagram-icon.svg`} alt="" />
-                    </a>
+                    <div className='social-icons'>
+                        <a href="https://www.linkedin.com/in/amari-d-booth/" target="_blank" rel="noreferrer" aria-label="Linkedin">
+                            <img src={`${A}linkedin-icon.svg`} alt="" />
+                        </a>
+                        <a href="https://www.instagram.com/x4242564/" target="_blank" rel="noreferrer" aria-label="Instagram">
+                            <img src={`${A}instagram-icon.svg`} alt="" />
+                        </a>
+                    </div>
                 </div>
                 <div className="footer-credit">
                     <img src={`${A}footer-mark.svg`} alt="" className="footer-mark" />
