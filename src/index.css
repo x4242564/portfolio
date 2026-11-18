@@ -314,6 +314,7 @@ footer p { font-family: var(--font-display); font-size: var(--text-display-ui); 
 footer a { min-height: var(--control-min-size); color: var(--color-text-secondary); text-decoration: underline; }
 footer a:hover { color: var(--color-text-primary); }
 footer img { width: 2rem; height: 2rem; margin-top: var(--space-2); }
+footer .social-icons { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
 
 @media (max-width: 760px) {
     .top-nav { gap: var(--space-2); padding-inline: var(--space-2); }
