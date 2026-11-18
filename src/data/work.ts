@@ -127,6 +127,13 @@ export const designWork = [
         description: 'Made for ColorStack at Georgia State University',
         tools: ['Adobe Photoshop', 'Adobe Illustrator'],
     }),
+    new DesignWorkItem({
+        title: 'Tech League Hackathon',
+        image: 'tech-league-hack-flyer.png',
+        alt: 'Tech League Champion Round Hackathon Flyer',
+        description: 'Made for ColorStack at Georgia State University',
+        tools: ['Adobe Photoshop', 'Adobe Illustrator'],
+    }),
 ]
 
 export const illustrationWork = [
