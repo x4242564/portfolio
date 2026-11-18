@@ -12,6 +12,7 @@
         "test:watch": "vitest",
         "format": "oxfmt",
         "db:migrate:local": "wrangler d1 migrations apply portfolio --local",
+        "db:migrate:remote": "wrangler d1 migrations apply portfolio --remote",
         "user:create": "node ./scripts/create-user.ts"
     },
     "dependencies": {
