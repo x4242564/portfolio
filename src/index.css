@@ -65,9 +65,8 @@ footer {
     margin-inline: auto; /* Center the bar horizontally */
     padding: var(--space-4) var(--page-gutter); /* 16px top and bottom, page gutter on the sides */
 }
-/* Nav buttons and the signed-in greeting */
-.top-nav button,
-.top-nav .nav-greeting {
+/* Nav buttons */
+.top-nav button {
     flex: 1; /* Share the row width equally */
     min-height: var(--control-min-size); /* Tap target of at least 44px */
     border-inline: var(--border-default) solid var(--color-border-strong); /* White lines on the left and right */
@@ -77,13 +76,6 @@ footer {
 }
 /* Dim nav buttons on hover */
 .top-nav button:hover { color: var(--color-text-secondary); }
-/* Greeting text box */
-.top-nav .nav-greeting {
-    display: grid; /* Grid so the text can be centered */
-    place-items: center; /* Center the text both ways */
-    overflow: hidden; /* Hide text that runs past the box */
-    text-overflow: ellipsis; /* Show "..." when a long name is cut off */
-}
 
 /* Shared hero background for the home and work pages */
 .home-hero, .work-hero {
@@ -404,10 +396,14 @@ footer img.footer-mark { width: var(--space-12); height: var(--space-12); margin
 footer .contact { display: flex; flex-direction: column; align-items: start; }
 /* Footer paragraphs: display font at UI label size */
 footer p { font-family: var(--font-display); font-size: var(--text-display-ui); }
-/* Footer links: 44px minimum tap target, soft grey, underlined */
-footer a { min-height: var(--control-min-size); color: var(--color-text-secondary); text-decoration: underline; }
-/* Footer links turn white on hover */
-footer a:hover { color: var(--color-text-primary); }
+/* Footer links and the log out button: 44px minimum tap target, soft grey, underlined */
+footer a, footer .footer-account button { min-height: var(--control-min-size); color: var(--color-text-secondary); text-decoration: underline; }
+/* Footer links and the log out button turn white on hover */
+footer a:hover, footer .footer-account button:hover { color: var(--color-text-primary); }
+/* Signed-in block: greeting stacked above log out, right-aligned */
+footer .footer-account { display: flex; flex-direction: column; align-items: end; }
+/* Greeting: plain secondary text, not a control */
+footer .footer-account span { color: var(--color-text-secondary); }
 /* Footer icons: 32px square with 8px above */
 footer img { width: 2rem; height: 2rem; margin-top: var(--space-2); }
 /* Social icons row: 5px apart, vertically centered, wraps if crowded */
@@ -418,7 +414,7 @@ footer .social-icons { display: flex; gap: 5px; align-items: center; flex-wrap: 
     /* Nav: tighter 8px gaps and side padding */
     .top-nav { gap: var(--space-2); padding-inline: var(--space-2); }
     /* Nav items: body text size and thinner 1px divider lines */
-    .top-nav button, .top-nav .nav-greeting { font-size: var(--text-body); border-width: var(--border-hairline); }
+    .top-nav button { font-size: var(--text-body); border-width: var(--border-hairline); }
     /* Home hero: shorter (650px), less padding, 8px gap */
     .home-hero { min-height: 40.625rem; padding: var(--space-8) var(--space-6); gap: var(--space-2); }
     /* Hero copy: 58% of the hero width, at least 580px tall */

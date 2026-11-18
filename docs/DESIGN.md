@@ -33,7 +33,7 @@ This project is also my **Web Programming final**. Every course requirement is m
 | R4 | At least 6 pages | **9 pages**, each with its own URL: 5 public, 4 login-only (table in §9.1) | §9.1 | 3–6 |
 | R5 | Some pages viewable only when logged in | `/admin/*` pages check the session and redirect to `/login`. The API also rejects their data requests with 401 without a session, so hiding a page isn't the only protection. | §7.1, §9.1 | 4 |
 | R6 | CRUD page for logged-in users | **Manage Work** (`/admin/work`) lists all pieces (Read) and offers edit (Update) and delete (Delete) for each. **Work Editor** (`/admin/work/new`, `/admin/work/:id`) creates and updates pieces. The Inbox also reads, updates (read/unread) and deletes messages. | §6, §8.1 | 5 |
-| R7 | Shows the user's name when logged in | Each account has a `display_name`. When logged in, the nav on every page shows "hi, *name*" and a "log out" button, and the dashboard greets the user by name. | §5.1, §9.1 | 4 |
+| R7 | Shows the user's name when logged in | Each account has a `display_name`. When logged in, the footer on every page shows "hi, *name*" and a "log out" button where the log in link was, and the dashboard greets the user by name. | §5.1, §9.1 | 4 |
 | R8 | Stays logged in until the browser closes or the user logs out | The session cookie is a **browser-session cookie**, with no `Max-Age` or `Expires`, so the browser deletes it when it closes. **Log out** deletes the server session and clears the cookie. Reloads, new tabs and moving between pages keep the user logged in. | §7.1 | 4 |
 
 **Accounts are invite-only.** Several people can have accounts, for example me and a demo account for my instructor, but there's no public sign-up. Accounts are created with `pnpm user:create`. Every logged-in user can manage content: the site has editors, not visitor accounts.
@@ -362,7 +362,7 @@ The API is REST over JSON under `/api`. Request bodies are validated with Zod (t
   - The cookie deliberately has **no `Max-Age` and no `Expires`**, which makes it a browser-session cookie. The browser keeps it across reloads, new tabs and every page of the site, and deletes it when the browser closes. The next visit after that starts logged out.
   - **Caveat:** some browsers' "continue where you left off" startup setting restores session cookies after a restart. That's browser behaviour outside the site's control. For the demo, close the browser normally with that setting off.
 - **Server-side expiry:** each session row has `expires_at` = login time + **7 days**. This only cleans up sessions on a machine that's never closed. It's long enough that it never interrupts normal use, so the user stays logged in until the browser closes or they log out. There's no idle timeout, because one would log users out while the browser is still open. Expired rows are pruned on login and by a daily **Cron Trigger**.
-- **Logout:** the "log out" button in the nav calls `POST /api/auth/logout`. That deletes the session row and sends `Set-Cookie: session=; Max-Age=0` to clear the cookie, and the UI returns to the home page. Changing a password deletes all of that account's sessions.
+- **Logout:** the "log out" button in the footer calls `POST /api/auth/logout`. That deletes the session row and sends `Set-Cookie: session=; Max-Age=0` to clear the cookie, and the UI returns to the home page. Changing a password deletes all of that account's sessions.
 - **Timing:** verify against a dummy hash when the email isn't found, and compare hashes in constant time. Return one generic error, "Invalid email or password".
 - **Brute force:** at most 5 failed logins per IP hash per 15 minutes, using the `rate_limit` table. The visitor IP comes from the `CF-Connecting-IP` header.
   - The key is `login:` + SHA-256 of the IP. The limit is checked before the password, so a blocked attempt gets 429 with `Retry-After` even when the password is right.
@@ -452,7 +452,7 @@ That's **9 pages: 5 public and 4 that require login** (R4, R5). Pages 1–3 and 
 
 - **Access control (R5):** all `/admin/*` routes share one parent route whose `loader` calls `/api/auth/me`. With no user, it redirects to `/login?next=<path>`, and logging in returns the user to the page they asked for. The API enforces the same rule independently: 🔒 endpoints return 401.
 - **Name in the nav (R7):** the app loads `/api/auth/me` once at startup and keeps the result in a root-level context.
-  - **Logged in:** the nav on every page shows **"hi, *name*"** (linking to `/admin`) and a **"log out"** button.
+  - **Logged in:** the footer on every page shows **"hi, *name*"** (linking to `/admin`) and a **"log out"** button.
   - **Logged out:** the nav is exactly as it is today.
 
   This is a deliberate visual addition, styled with the existing nav tokens, and only logged-in users see it.
@@ -467,7 +467,7 @@ That's **9 pages: 5 public and 4 that require login** (R4, R5). Pages 1–3 and 
 src/                     React app (unchanged location)
     main.tsx, router.tsx
     pages/                 Home, WorkCategory, WorkDetail, Contact, Login, admin/{Dashboard, ManageWork, WorkEditor, Inbox}
-    components/            Nav (with user name + log out), Footer, Gallery, ProjectList, LinkIcons, MarkdownView, ImageUpload, ...
+    components/            Nav, Footer (with user name + log out), Gallery, ProjectList, LinkIcons, MarkdownView, ImageUpload, ...
     lib/                   api client (typed fetch), auth.tsx (AuthProvider + useAuth hook), formatters
     styles/                split from index.css by component (cleanup Part 5)
 shared/
@@ -531,7 +531,7 @@ wrangler.jsonc
 - **End-to-end (Playwright):** these flows double as the requirements demo script.
   - The work pages render items from the API (R1).
   - Visiting `/admin/work` while logged out redirects to `/login` (R5).
-  - Log in → the nav shows "hi, *name*" on every page (R7).
+  - Log in → the footer shows "hi, *name*" on every page (R7).
   - Create a work piece with an image → it appears in the public gallery → edit its title → the change shows → delete it → it's gone (R6).
   - Reload and open a new tab → still logged in. Then simulate closing the browser: a new browser context that carries over only persistent cookies, which drops session cookies → logged out (R8).
   - Log out → `/admin` redirects to `/login` (R8).
@@ -554,14 +554,14 @@ The schedule runs backwards from the **2026-12-01** due date. It has a buffer be
 | 1 | **Worker + D1 skeleton** | Nov 5 | `wrangler.jsonc`, Cloudflare Vite plugin, Hono app with `/api/health`, `0002_work.sql`, `seed/work.json` generated from `work.ts`, local migrate + seed scripts | R1 |
 | 2 | **Portfolio fetched from the API** | Nov 9 | `GET /api/work` + `/api/work/:slug`; work pages load from the API; `src/data/work.ts` deleted; visual regression pixel-identical | R1 |
 | 3 | **Routing + first deploy** | Nov 13 | React Router with real paths for pages 1–5, `/#hash` redirects, Work Detail page, Contact page shell; live on `workers.dev` via GitHub Actions | R4 |
-| 4 | **Accounts + sessions** | Nov 18 | `user_account` + `session`, `pnpm user:create`, Login page, browser-session cookie, logout, `requireUser`, Dashboard with name, nav shows "hi, *name*" + log out, rate-limited login, tests | R5, R7, R8 |
+| 4 | **Accounts + sessions** | Nov 18 | `user_account` + `session`, `pnpm user:create`, Login page, browser-session cookie, logout, `requireUser`, Dashboard with name, footer shows "hi, *name*" + log out, rate-limited login, tests | R5, R7, R8 |
 | 5 | **CRUD: post work from the site** | Nov 23 | Manage Work + Work Editor: create, read, update, delete; R2 uploads + `/media` (or the asset-picker fallback, §8.1); end-to-end CRUD test | R6 |
 | 6 | **Messaging inbox** | Nov 27 | Contact form with Turnstile, Resend alert, Inbox page | R4 (9th page) |
 | 7 | **Buffer + submission** | Nov 30 | Run the requirements checklist (§1.1) on the deployed site; fix gaps; demo account created for the instructor; submit | all |
 | — | *Stretch:* polish | after Dec 1 | Custom domain, drag-to-reorder, OG meta injection, existing images copied to R2, CSP tuning | n/a |
 | — | ~~Blog~~ | n/a | Cancelled (§15) | n/a |
 
-**Progress (2026-11-13):** milestone 4 was started first and is mostly done: the tables, `pnpm user:create`, the login page wired to the API, the browser-session cookie, logout, "hi, *name*" in the nav, the rate-limited login and its tests. Still open in milestone 4: `requireUser`, the Dashboard and the R8 browser-close Playwright test. Milestone 1 is partly done (`wrangler.jsonc`, the Cloudflare Vite plugin and the Hono app with `/api/health` exist; the work table, seed and seed scripts don't yet). Milestones 2–3 haven't started.
+**Progress (2026-11-13):** milestone 4 was started first and is mostly done: the tables, `pnpm user:create`, the login page wired to the API, the browser-session cookie, logout, "hi, *name*" and log out in the footer, the rate-limited login and its tests. Still open in milestone 4: `requireUser`, the Dashboard and the R8 browser-close Playwright test. Milestone 1 is partly done (`wrangler.jsonc`, the Cloudflare Vite plugin and the Hono app with `/api/health` exist; the work table, seed and seed scripts don't yet). Milestones 2–3 haven't started.
 
 **Critical path:** milestones 1 → 2 → 4 → 5. These carry the database, login, name display, session and CRUD requirements. If time runs short, cut inbox scope first (Resend, then Turnstile), never these.
 

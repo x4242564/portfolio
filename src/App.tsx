@@ -31,31 +31,17 @@ const work = {
 }
 
 function Nav({ go }: { go: (view: View) => void }) {
-    const { user, logout } = useAuth()
     return (
         <nav className="top-nav" aria-label="Main navigation">
             <button onClick={() => go('home')}>home</button>
             <button onClick={() => go('programming')}>my work</button>
             <button onClick={() => document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' })}>contact me</button>
-            {user && (
-                <>
-                    <span className="nav-greeting">hi, {user.name}</span>
-                    <button
-                        onClick={async () => {
-                            await logout()
-                            go('home')
-                        }}
-                    >
-                        log out
-                    </button>
-                </>
-            )}
         </nav>
     )
 }
 
 function Footer({ go }: { go: (view: View) => void }) {
-    const { user } = useAuth()
+    const { user, logout } = useAuth()
     return (
         <footer id="contact">
             <div>
@@ -74,7 +60,19 @@ function Footer({ go }: { go: (view: View) => void }) {
                 <div className="footer-credit">
                     <img src={`${A}footer-mark.svg`} alt="" className="footer-mark" />
                     <p>© 2026 Amari Booth. All rights reserved. Designed and built by me in Atlanta, GA.</p>
-                    {!user && (
+                    {user ? (
+                        <div className="footer-account">
+                            <p>hi, {user.name}</p>
+                            <button
+                                onClick={async () => {
+                                    await logout()
+                                    go('home')
+                                }}
+                            >
+                                log out
+                            </button>
+                        </div>
+                    ) : (
                         <a
                             href="#login"
                             onClick={(event) => {
