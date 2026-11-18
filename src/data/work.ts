@@ -64,10 +64,12 @@ export class IllustrationWorkItem extends VisualWorkItem {
     }
 }
 
+let assetFolder = "program-thumbnails/"
+
 export const programmingWork = [
     new ProgrammingWorkItem({
         title: "AVision — Hacklanta '26, Social Good",
-        image: 'avision-program.png',
+        image: assetFolder + 'avision-program.png',
         description:
             'AVision lets anyone in Atlanta photograph an accessibility problem and post it as a public ticket. AI drafts the report and routes it to the right owner, while privacy protections blur faces, remove license plates, and strip location data. Community votes track each issue on a live map until it is resolved.',
         tools: ['React 19', 'Vite', 'Tailwind', 'Leaflet', 'FastAPI', 'Supabase', 'Claude', 'Auth0'],
@@ -78,7 +80,7 @@ export const programmingWork = [
     }),
     new ProgrammingWorkItem({
         title: 'DIY Calculator',
-        image: 'calculator-program.png',
+        image: assetFolder + 'calculator-program.png',
         description:
             'A desktop calculator built on a math interpreter written from scratch in Python, without eval. A lexer, recursive-descent parser, and interpreter handle PEMDAS, parentheses, unary operators, saved answers, and a color-coded live execution log.',
         tools: ['Python', 'CustomTkinter', 'unittest', 'GitHub Actions'],
@@ -88,7 +90,7 @@ export const programmingWork = [
     }),
     new ProgrammingWorkItem({
         title: 'Employee Management System',
-        image: 'ems-program.png',
+        image: assetFolder + 'ems-program.png',
         description:
             'A Java and MySQL console application for managing employee records, payroll, role-based access, salary updates, pay reports, and normalized personnel data. Parameterized JDBC queries and environment-based connection settings keep access secure.',
         tools: ['Java', 'MySQL', 'JDBC'],
@@ -98,62 +100,66 @@ export const programmingWork = [
     }),
 ]
 
+assetFolder = "designs/"
+
 export const designWork = [
     new DesignWorkItem({
         title: 'ColorStack × NVIDIA',
-        image: 'nvidia-flyer.png',
+        image: assetFolder + 'nvidia-flyer.png',
         alt: 'ColorStack NVIDIA Event Flyer',
         description: 'Made for ColorStack at Georgia State University',
         tools: ['Adobe Photoshop', 'Adobe Illustrator'],
     }),
     new DesignWorkItem({
         title: 'Tech League Hackathon',
-        image: 'tech-league-hack-flyer.png',
+        image: assetFolder + 'tech-league-hack-flyer.png',
         alt: 'Tech League Champion Round Hackathon Flyer',
         description: 'Made for ColorStack at Georgia State University',
         tools: ['Adobe Photoshop', 'Adobe Illustrator'],
     }),
     new DesignWorkItem({
         title: 'ColorStack PrizePicks Flyer',
-        image: 'prizepicks-flyer.png',
+        image: assetFolder + 'prizepicks-flyer.png',
         alt: 'ColorStack PrizePicks event flyer',
         description: 'Made for ColorStack at Georgia State University',
         tools: ['Adobe Photoshop', 'Adobe Illustrator'],
     }),
     new DesignWorkItem({
         title: '42 Monogram iPhone Wallpaper',
-        image: '42phone-wallpaper.png',
+        image: assetFolder + '42phone-wallpaper.png',
         alt: '42 monogram',
         description: '',
         tools: ['Adobe Illustrator'],
     }),
     new DesignWorkItem({
         title: 'Home Depot Ad Flyer',
-        image: 'homedepot-flyer.png',
+        image: assetFolder + 'homedepot-flyer.png',
         alt: 'Home Depot garden center advertisement',
         description: 'Made for Graphic Design course at the Academy for Advanced Studies',
         tools: ['Adobe Photoshop'],
     }),
 ]
 
+assetFolder = "illustrations/"
+
 export const illustrationWork = [
     new IllustrationWorkItem({
         title: 'Crona and Ragnarok',
-        image: 'crona-illustration.png',
+        image: assetFolder + 'crona-illustration.png',
         alt: 'Crona character illustration',
         description: 'Soul Eater fan art',
         tools: ['Krita'],
     }),
     new IllustrationWorkItem({
         title: 'Vampires',
-        image: 'vampires-illustration.png',
+        image: assetFolder + 'vampires-illustration.png',
         alt: 'Vampire illustration',
         description: '',
         tools: ['Krita'],
     }),
     new IllustrationWorkItem({
         title: 'Cell',
-        image: 'cell-illustration.png',
+        image: assetFolder + 'cell-illustration.png',
         alt: 'Cell character illustration',
         description: 'Dragon Ball fan art',
         tools: ['Krita'],

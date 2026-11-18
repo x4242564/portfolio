@@ -1,106 +1,109 @@
+/* Self-hosted handwritten typeface used for every piece of text on the site */
 @font-face {
-    font-family: 'Just Me Again Down Here';
-    src: url('/fonts/just-me-again-down-here.ttf') format('truetype');
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
+    font-family: 'Just Me Again Down Here'; /* Name the tokens below refer to */
+    src: url('/fonts/just-me-again-down-here.ttf') format('truetype'); /* Font file served from public/fonts */
+    font-style: normal; /* The file only ships an upright style */
+    font-weight: 400; /* The file only ships a regular weight */
+    font-display: swap; /* Show fallback text right away, swap in the font once it loads */
 }
 
+/* Design tokens, available to every rule on the page */
 :root {
     /* Foundations */
-    --color-ink: #ffffff;
-    --color-canvas: #0c0c0c;
-    --color-surface: #1f1f1f;
-    --color-surface-raised: #292929;
-    --color-muted: #545454;
-    --color-board: #525252;
-    --color-field: #d9d9d9;
-    --color-focus: #ffffff;
-    --color-overlay: rgb(12 12 12 / 72%);
+    --color-ink: #ffffff; /* Pure white for primary text and strong lines */
+    --color-canvas: #0c0c0c; /* Near-black page background */
+    --color-surface: #1f1f1f; /* Dark grey for cards and frames */
+    --color-surface-raised: #292929; /* Slightly lighter grey for hovered cards */
+    --color-muted: #545454; /* Dim grey for inactive tabs */
+    --color-board: #525252; /* Mid grey reserved for board-like panels */
+    --color-field: #d9d9d9; /* Light grey for form input backgrounds */
+    --color-focus: #ffffff; /* Keyboard focus outline color */
+    --color-overlay: rgb(12 12 12 / 72%); /* Translucent canvas for floating panels */
 
     /* Semantic color aliases */
-    --color-bg-page: var(--color-canvas);
-    --color-bg-card: var(--color-surface);
-    --color-bg-card-hover: var(--color-surface-raised);
-    --color-bg-input: var(--color-field);
-    --color-text-on-input: var(--color-canvas);
-    --color-text-primary: var(--color-ink);
-    --color-text-secondary: #b8b8b8;
-    --color-text-disabled: #777777;
-    --color-border-subtle: #3a3a3a;
-    --color-border-strong: var(--color-ink);
+    --color-bg-page: var(--color-canvas); /* Page background */
+    --color-bg-card: var(--color-surface); /* Card and frame background */
+    --color-bg-card-hover: var(--color-surface-raised); /* Card background on hover */
+    --color-bg-input: var(--color-field); /* Text input background */
+    --color-text-on-input: var(--color-canvas); /* Dark text so input values read on the light field */
+    --color-text-primary: var(--color-ink); /* Default text color */
+    --color-text-secondary: #b8b8b8; /* Softer grey for supporting text and hovers */
+    --color-text-disabled: #777777; /* Text on disabled controls */
+    --color-border-subtle: #3a3a3a; /* Low-contrast divider lines */
+    --color-border-strong: var(--color-ink); /* High-contrast lines, like the nav dividers */
 
     /* Typography */
-    --font-display: 'Just Me Again Down Here', cursive;
-    --font-body: 'Just Me Again Down Here', cursive;
-    --text-xs: 0.75rem;
-    --text-sm: 0.875rem;
-    --text-body: 1.25rem;
-    --text-body-lg: 1.25rem;
-    --text-display-ui: clamp(1.25rem, 2.2vw, 2rem);
-    --text-title-sm: clamp(2rem, 4vw, 3rem);
-    --text-title-md: clamp(3rem, 6vw, 6rem);
-    --text-title-lg: clamp(4rem, 8.9vw, 8rem);
-    --leading-tight: 1.05;
-    --leading-heading: 1.15;
-    --leading-body: 1.6;
-    --tracking-body: 0;
+    --font-display: 'Just Me Again Down Here', cursive; /* Headings and UI labels, cursive as fallback */
+    --font-body: 'Just Me Again Down Here', cursive; /* Paragraph text, same face as display for now */
+    --text-xs: 0.75rem; /* 12px, smallest text */
+    --text-sm: 0.875rem; /* 14px, small print */
+    --text-body: 1.25rem; /* 20px, default paragraph size */
+    --text-body-lg: 1.25rem; /* 20px, larger body copy (currently matches body) */
+    --text-display-ui: clamp(1.25rem, 2.2vw, 2rem); /* Nav and button labels, 20px to 32px with viewport */
+    --text-title-sm: clamp(2rem, 4vw, 3rem); /* Small titles, 32px to 48px */
+    --text-title-md: clamp(3rem, 6vw, 6rem); /* Medium titles, 48px to 96px */
+    --text-title-lg: clamp(4rem, 8.9vw, 8rem); /* Large page titles, 64px to 128px */
+    --leading-tight: 1.05; /* Line height for big display text */
+    --leading-heading: 1.15; /* Line height for smaller headings */
+    --leading-body: 1.6; /* Line height for readable paragraphs */
+    --tracking-body: 0; /* Default letter spacing, no extra tracking */
 
     /* 4px spacing system */
-    --space-0: 0;
-    --space-1: 0.25rem;
-    --space-2: 0.5rem;
-    --space-3: 0.75rem;
-    --space-4: 1rem;
-    --space-5: 1.25rem;
-    --space-6: 1.5rem;
-    --space-8: 2rem;
-    --space-10: 2.5rem;
-    --space-12: 3rem;
-    --space-16: 4rem;
-    --space-20: 5rem;
-    --space-24: 6rem;
-    --space-32: 8rem;
-    --space-40: 10rem;
+    --space-0: 0; /* No space */
+    --space-1: 0.25rem; /* 4px */
+    --space-2: 0.5rem; /* 8px */
+    --space-3: 0.75rem; /* 12px */
+    --space-4: 1rem; /* 16px */
+    --space-5: 1.25rem; /* 20px */
+    --space-6: 1.5rem; /* 24px */
+    --space-8: 2rem; /* 32px */
+    --space-10: 2.5rem; /* 40px */
+    --space-12: 3rem; /* 48px */
+    --space-16: 4rem; /* 64px */
+    --space-20: 5rem; /* 80px */
+    --space-24: 6rem; /* 96px */
+    --space-32: 8rem; /* 128px */
+    --space-40: 10rem; /* 160px */
 
     /* Shape and borders */
-    --radius-none: 0;
-    --radius-sm: 0.5rem;
-    --radius-md: 1rem;
-    --radius-lg: 1.875rem;
-    --radius-xl: 2.5rem;
-    --radius-panel: 6rem;
-    --radius-pill: 999rem;
-    --border-hairline: 1px;
-    --border-default: 2px;
-    --border-emphasis: 3px;
-    --border-frame: 2.375rem;
+    --radius-none: 0; /* Square corners */
+    --radius-sm: 0.5rem; /* 8px, small controls like icon links */
+    --radius-md: 1rem; /* 16px, inputs and small cards */
+    --radius-lg: 1.875rem; /* 30px, project image frames */
+    --radius-xl: 2.5rem; /* 40px, large cards */
+    --radius-panel: 6rem; /* 96px, the rounded login panel */
+    --radius-pill: 999rem; /* Fully rounded ends for pills and ovals */
+    --border-hairline: 1px; /* Thinnest line */
+    --border-default: 2px; /* Standard line weight */
+    --border-emphasis: 3px; /* Heavier line, used for focus outlines */
+    --border-frame: 2.375rem; /* 38px thick frame around project images */
 
     /* Elevation intentionally stays subtle on the dark, hand-drawn UI */
-    --shadow-sm: 0 2px 0 rgb(255 255 255 / 8%);
-    --shadow-md: 0 8px 24px rgb(0 0 0 / 35%);
-    --shadow-focus: 0 0 0 3px rgb(255 255 255 / 35%);
+    --shadow-sm: 0 2px 0 rgb(255 255 255 / 8%); /* Faint light edge under an element */
+    --shadow-md: 0 8px 24px rgb(0 0 0 / 35%); /* Soft drop shadow for lifted panels */
+    --shadow-focus: 0 0 0 3px rgb(255 255 255 / 35%); /* Translucent ring around focused controls */
 
     /* Layout and motion */
-    --content-max: 90rem;
-    --content-reading: 62.5rem;
-    --page-gutter: clamp(1.5rem, 7vw, 6.25rem);
-    --section-gap: clamp(5rem, 9vw, 8rem);
-    --section-gap-lg: clamp(8rem, 10vw, 10rem);
-    --control-min-size: 2.75rem;
-    --nav-height: 4.75rem;
-    --hero-home-min-height: 56.25rem;
-    --hero-work-height: 37rem;
-    --duration-fast: 120ms;
-    --duration-normal: 200ms;
-    --duration-slow: 360ms;
-    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --content-max: 90rem; /* 1440px, widest a content row gets */
+    --content-reading: 62.5rem; /* 1000px, comfortable width for paragraphs */
+    --page-gutter: clamp(1.5rem, 7vw, 6.25rem); /* Side padding, 24px to 100px with viewport */
+    --section-gap: clamp(5rem, 9vw, 8rem); /* Vertical gap between sections */
+    --section-gap-lg: clamp(8rem, 10vw, 10rem); /* Larger gap between home page sections */
+    --control-min-size: 2.75rem; /* 44px minimum tap target */
+    --nav-height: 4.75rem; /* 76px top nav height */
+    --hero-home-min-height: 56.25rem; /* 900px minimum height of the home hero */
+    --hero-work-height: 37rem; /* 592px height of the work page hero */
+    --duration-fast: 120ms; /* Quick transitions, like text color */
+    --duration-normal: 200ms; /* Standard transitions, like backgrounds and lifts */
+    --duration-slow: 360ms; /* Slower, larger movements */
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* Fast start, gentle settle easing curve */
 }
 
+/* Respect the OS "reduce motion" setting */
 @media (prefers-reduced-motion: reduce) {
     :root {
-        --duration-fast: 0ms;
-        --duration-normal: 0ms;
-        --duration-slow: 0ms;
+        --duration-fast: 0ms; /* Make quick transitions instant */
+        --duration-normal: 0ms; /* Make standard transitions instant */
+        --duration-slow: 0ms; /* Make slow transitions instant */
     }
 }

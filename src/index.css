@@ -1,37 +1,46 @@
+/* Design tokens first, so Tailwind and the site styles can use them */
 @import './design-system.css';
+/* Tailwind's base reset and utility classes */
 @import 'tailwindcss';
 
+/* Element defaults, kept in the base layer so Tailwind utilities can still override them */
 @layer base {
+    /* Animate in-page anchor jumps instead of snapping */
     html { scroll-behavior: smooth; }
     body {
-        background: var(--color-bg-page);
-        color: var(--color-text-primary);
-        font-family: var(--font-body);
+        background: var(--color-bg-page); /* Near-black page background */
+        color: var(--color-text-primary); /* White text by default */
+        font-family: var(--font-body); /* Handwritten body font everywhere */
     }
+    /* Shared behavior for everything clickable */
     button, a {
-        cursor: pointer;
-        transition:
-            color var(--duration-fast) var(--ease-standard),
-            background-color var(--duration-normal) var(--ease-standard),
-            transform var(--duration-normal) var(--ease-standard);
+        cursor: pointer; /* Hand cursor, since Tailwind resets buttons to the default arrow */
+        transition: /* Smooth hover changes for: */
+            color var(--duration-fast) var(--ease-standard), /* text color */
+            background-color var(--duration-normal) var(--ease-standard), /* background color */
+            transform var(--duration-normal) var(--ease-standard); /* lift and movement */
     }
+    /* Default paragraph size */
     p { font-size: var(--text-body); }
+    /* Visible ring only when focus comes from the keyboard */
     :focus-visible {
-        outline: var(--border-emphasis) solid var(--color-focus);
-        outline-offset: var(--space-1);
-        box-shadow: var(--shadow-focus);
+        outline: var(--border-emphasis) solid var(--color-focus); /* 3px white outline */
+        outline-offset: var(--space-1); /* Gap of 4px between the element and the outline */
+        box-shadow: var(--shadow-focus); /* Soft glow behind the outline */
     }
 }
 
+/* Root wrapper around every page */
 .site {
-    min-height: 100dvh;
-    overflow: hidden;
-    background: var(--color-bg-page);
-    font-family: var(--font-body);
-    font-size: var(--text-body);
-    line-height: var(--leading-body);
+    min-height: 100dvh; /* Fill at least the full visible viewport height */
+    overflow: hidden; /* Clip decorations that bleed past the edges, avoiding horizontal scroll */
+    background: var(--color-bg-page); /* Page background */
+    font-family: var(--font-body); /* Body font */
+    font-size: var(--text-body); /* Base text size */
+    line-height: var(--leading-body); /* Readable line spacing */
 }
 
+/* Areas that use the display font */
 .top-nav,
 .home-copy,
 .portrait-column,
@@ -43,314 +52,433 @@
 .login-hero,
 .login-form,
 footer {
-    font-family: var(--font-display);
+    font-family: var(--font-display); /* Display face for headings and UI */
 }
 
+/* Top navigation bar */
 .top-nav {
-    display: flex;
-    gap: clamp(var(--space-3), 3.5vw, var(--space-12));
-    align-items: center;
-    min-height: var(--nav-height);
-    max-width: var(--content-max);
-    margin-inline: auto;
-    padding: var(--space-4) var(--page-gutter);
+    display: flex; /* Lay the nav items out in a row */
+    gap: clamp(var(--space-3), 3.5vw, var(--space-12)); /* Space between items, 12px to 48px */
+    align-items: center; /* Center items vertically */
+    min-height: var(--nav-height); /* At least 76px tall */
+    max-width: var(--content-max); /* Cap the width on wide screens */
+    margin-inline: auto; /* Center the bar horizontally */
+    padding: var(--space-4) var(--page-gutter); /* 16px top and bottom, page gutter on the sides */
 }
+/* Nav buttons and the signed-in greeting */
 .top-nav button,
 .top-nav .nav-greeting {
-    flex: 1;
-    min-height: var(--control-min-size);
-    border-inline: var(--border-default) solid var(--color-border-strong);
-    font-size: var(--text-display-ui);
-    line-height: var(--leading-tight);
-    white-space: nowrap;
+    flex: 1; /* Share the row width equally */
+    min-height: var(--control-min-size); /* Tap target of at least 44px */
+    border-inline: var(--border-default) solid var(--color-border-strong); /* White lines on the left and right */
+    font-size: var(--text-display-ui); /* UI label size */
+    line-height: var(--leading-tight); /* Tight line height */
+    white-space: nowrap; /* Keep each label on one line */
 }
+/* Dim nav buttons on hover */
 .top-nav button:hover { color: var(--color-text-secondary); }
+/* Greeting text box */
 .top-nav .nav-greeting {
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    display: grid; /* Grid so the text can be centered */
+    place-items: center; /* Center the text both ways */
+    overflow: hidden; /* Hide text that runs past the box */
+    text-overflow: ellipsis; /* Show "..." when a long name is cut off */
 }
 
+/* Shared hero background for the home and work pages */
 .home-hero, .work-hero {
-    position: relative;
-    background-image: url('/assets/spirals1.svg');
-    background-position: center;
-    background-size: cover;
+    position: relative; /* Anchor for any absolutely positioned children */
+    background-image: url('/assets/spirals1.svg'); /* Spiral line art behind the hero */
+    background-position: center; /* Center the spirals */
+    background-size: cover; /* Scale the spirals to fill the hero */
 }
+/* Home page hero */
 .home-hero {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: clamp(var(--space-12), 20vw, 20rem);
-    min-height: var(--hero-home-min-height);
-    padding: var(--space-10) var(--page-gutter);
+    display: flex; /* Put the copy and monogram side by side */
+    justify-content: center; /* Center them horizontally */
+    align-items: center; /* Center them vertically */
+    gap: clamp(var(--space-12), 20vw, 20rem); /* Space between copy and monogram, 48px to 320px */
+    min-height: var(--hero-home-min-height); /* At least 900px tall */
+    padding: var(--space-10) var(--page-gutter); /* 40px top and bottom, page gutter on the sides */
 }
+/* Hero text column */
 .home-copy {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    width: min(28.75rem, 45vw);
-    min-height: 48.75rem;
+    display: flex; /* Stack the text */
+    flex-direction: column; /* Vertically */
+    justify-content: space-between; /* Push the title to the top and the call to action to the bottom */
+    width: min(28.75rem, 45vw); /* Up to 460px wide, narrower on small screens */
+    min-height: 48.75rem; /* At least 780px tall so the text spreads out */
 }
+/* Hero title and paragraphs: medium title size with tight line height */
 .home-copy h1, .home-copy p { font-size: var(--text-title-md); line-height: var(--leading-tight); }
+/* Call to action line is a step smaller */
 .home-copy .home-cta { font-size: var(--text-title-sm); }
+/* Underline links in the call to action */
 .home-cta a { text-decoration: underline; }
+/* Dim call to action links on hover */
 .home-cta a:hover { color: var(--color-text-secondary); }
+/* Monogram graphic: up to 310px wide (28% of viewport on smaller screens), capped at 830px tall */
 .monogram { width: min(19.375rem, 28vw); max-height: 51.875rem; }
 
+/* Home page body: sections stacked in a column with a large gap and matching space above */
 .home-main { display: flex; flex-direction: column; gap: var(--section-gap-lg); padding-top: var(--section-gap-lg); }
+/* About section */
 .about {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-0);
-    width: min(100%, var(--content-max));
-    margin-inline: auto;
-    padding: 0 var(--page-gutter);
+    display: flex; /* Portrait and copy side by side */
+    align-items: center; /* Center them vertically */
+    justify-content: center; /* Center them horizontally */
+    gap: var(--space-0); /* No gap, the speech bubbles sit right against the portrait */
+    width: min(100%, var(--content-max)); /* Full width up to the content max */
+    margin-inline: auto; /* Center the section */
+    padding: 0 var(--page-gutter); /* Page gutter on the sides */
 }
+/* Portrait column: up to 464px wide, never shrinks */
 .portrait-column { width: min(29rem, 38vw); flex: none; }
+/* All section headings: large title size with tight line height */
 h2 { font-size: var(--text-title-lg); line-height: var(--leading-tight); }
+/* Portrait photo: 356px wide (max 80%), fixed 356:474 ratio, cropped to fill, thick dark ring, oval shape */
 .portrait { width: 22.25rem; max-width: 80%; aspect-ratio: 356/474; object-fit: cover; border: 1.75rem solid var(--color-bg-card); border-radius: var(--radius-pill); }
+/* Caption under the portrait: inline row aligned to the top, small title size */
 .portrait-column > p { display: flex; align-items: start; font-size: var(--text-title-sm); }
+/* Hand-drawn icon in the caption: 48px by 100px */
 .portrait-column > p img { width: 3rem; height: 6.25rem; }
+/* Speech bubble holding the about text */
 .about-copy {
-    position: relative;
-    width: min(53rem, 60vw);
-    min-height: 45rem;
-    text-align: center;
-    font-size: var(--text-body-lg);
-    line-height: var(--leading-body);
-    background: url('/assets/bubble-double.svg') center / 100% 100% no-repeat;
+    position: relative; /* Anchor for the absolutely positioned paragraphs */
+    width: min(53rem, 60vw); /* Up to 848px wide */
+    min-height: 45rem; /* At least 720px tall to fit the bubble art */
+    text-align: center; /* Center the text */
+    font-size: var(--text-body-lg); /* Larger body text */
+    line-height: var(--leading-body); /* Readable line spacing */
+    background: url('/assets/bubble-double.svg') center / 100% 100% no-repeat; /* Double bubble art stretched to fit */
 }
+/* Each paragraph sits inside one of the two bubbles */
 .about-copy p {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 82%;
-    height: 56%;
-    padding: var(--space-16) var(--space-12);
+    position: absolute; /* Placed over the bubble art */
+    display: flex; /* Flex so the text can be centered */
+    align-items: center; /* Center the text vertically */
+    justify-content: center; /* Center the text horizontally */
+    width: 82%; /* Width of one bubble */
+    height: 56%; /* Height of one bubble */
+    padding: var(--space-16) var(--space-12); /* Keep text clear of the bubble outline */
 }
+/* First paragraph goes in the top-left bubble */
 .about-copy p:first-child {
-    top: 0;
-    left: 0;
+    top: 0; /* Pin to the top edge */
+    left: 0; /* Pin to the left edge */
 }
+/* Second paragraph goes in the bottom-right bubble */
 .about-copy p:last-child {
-    right: 0;
-    bottom: 0;
+    right: 0; /* Pin to the right edge */
+    bottom: 0; /* Pin to the bottom edge */
 }
 
+/* Work showcase: centered column, full width up to the content max, page gutter on the sides, centered text */
 .showcase { display: flex; flex-direction: column; align-items: center; width: min(100%, var(--content-max)); margin-inline: auto; padding-inline: var(--page-gutter); text-align: center; }
+/* Showcase intro paragraph: body font at the larger size */
 .showcase > p { font-family: var(--font-body); font-size: var(--text-body-lg); }
+/* Row of showcase cards: up to 1277px wide, 48px apart, 48px above and 32px below */
 .showcase-grid { display: flex; width: min(79.8125rem, 100%); gap: var(--space-12); margin: var(--space-12) 0 var(--space-8); }
+/* Each card button: equal share of the row, 44px minimum tap target, UI label size */
 .showcase-grid button { flex: 1; min-height: var(--control-min-size); font-size: var(--text-display-ui); }
+/* Card tile above the label: block, 446px tall, rounded, dark fill, 8px gap below, animates on hover */
 .showcase-grid span { display: block; height: 446px; border-radius: var(--radius-xl); background: var(--color-bg-card); margin-bottom: var(--space-2); transition: var(--duration-normal) var(--ease-standard); }
+/* Hovering a card lightens the tile and lifts it 4px */
 .showcase-grid button:hover span { background: var(--color-bg-card-hover); transform: translateY(-4px); }
+/* Tech stack section: full width up to the content max, centered, page gutter on the sides, 48px below */
 .stack { width: min(100%, var(--content-max)); margin-inline: auto; padding: 0 var(--page-gutter) var(--space-12); }
+/* Keep the stack heading under 720px so it wraps */
 .stack h2 { max-width: 45rem; }
+/* Row of stack logos: vertically centered, up to 1134px wide, 446px tall */
 .stack > div { display: flex; align-items: center; width: min(70.875rem, 100%); height: 27.875rem; }
+/* Each logo: equal share, a third of the row, 90% of its height, scaled to fit without cropping */
 .stack img { flex: 1; width: 33%; height: 90%; object-fit: contain; }
 
+/* Work page hero */
 .work-hero {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: var(--space-12);
-    height: var(--hero-work-height);
-    text-align: center;
-    background-image: url('/assets/spirals2.svg');
+    display: flex; /* Stack the title and tabs */
+    flex-direction: column; /* Vertically */
+    justify-content: center; /* Center them vertically */
+    gap: var(--space-12); /* 48px between title and tabs */
+    height: var(--hero-work-height); /* Fixed 592px tall */
+    text-align: center; /* Center the title */
+    background-image: url('/assets/spirals2.svg'); /* Different spiral art from the home hero */
 }
+/* Work page title: large title size with tight line height */
 .work-hero h1 { font-size: var(--text-title-lg); line-height: var(--leading-tight); }
+/* Tab row: 48px apart, full width up to the content max, centered, page gutter on the sides */
 .work-tabs { display: flex; gap: var(--space-12); width: min(100%, var(--content-max)); margin-inline: auto; padding: 0 var(--page-gutter); }
+/* Each work category tab */
 .work-tabs button {
-    flex: 1;
-    min-height: 6rem;
-    color: var(--color-muted);
-    font-size: var(--text-title-sm);
-    background: url('/assets/bubble.svg') center / 100% 100% no-repeat;
+    flex: 1; /* Share the row width equally */
+    min-height: 6rem; /* 96px tall to fit the bubble art */
+    color: var(--color-muted); /* Dim grey when inactive */
+    font-size: var(--text-title-sm); /* Small title size */
+    background: url('/assets/bubble.svg') center / 100% 100% no-repeat; /* Speech bubble art stretched to fit */
 }
+/* Inactive tabs brighten a little on hover */
 .work-tabs button:hover { color: var(--color-text-secondary); }
+/* The selected tab is full white */
 .work-tabs button.active { color: var(--color-text-primary); }
+/* Work page body: sections stacked in a column with a section gap and matching space above */
 .work-main { display: flex; flex-direction: column; gap: var(--section-gap); padding-top: var(--section-gap); }
+/* Category intro: reading width (max 88% of viewport), centered, centered text */
 .work-intro { width: min(var(--content-reading), 88vw); margin: auto; text-align: center; }
+/* Intro paragraph: 32px below the heading, larger body text, readable line spacing, softer grey */
 .work-intro p { margin-top: var(--space-8); font-size: var(--text-body-lg); line-height: var(--leading-body); color: var(--color-text-secondary); }
+/* Programming projects list: stacked column 80px apart, full width up to the content max, centered, page gutter */
 .project-list { display: flex; flex-direction: column; gap: var(--space-20); width: min(100%, var(--content-max)); margin-inline: auto; padding: 0 var(--page-gutter); }
+/* One project: image and text side by side, vertically centered, 40px to 96px apart */
 .project-card { display: flex; align-items: center; gap: clamp(var(--space-10), 6vw, var(--space-24)); }
+/* Image and text split the card evenly and are allowed to shrink below their content width */
 .project-card > * { flex: 1; min-width: 0; }
+/* Project image frame: 454px tall, thick dark border, rounded corners, clips the image to the frame */
 .project-image { height: 454px; border: var(--border-frame) solid var(--color-bg-card); border-radius: var(--radius-lg); overflow: hidden; }
+/* Image fills the frame, cropped to keep its proportions */
 .project-image img { width: 100%; height: 100%; object-fit: cover; }
+/* Project title: small title size with heading line height */
 .project-card h3 { font-size: var(--text-title-sm); line-height: var(--leading-heading); }
+/* Project paragraphs: body font, larger size, readable line spacing, 12px above */
 .project-card p { font-family: var(--font-body); font-size: var(--text-body-lg); line-height: var(--leading-body); margin-top: var(--space-3); }
+/* Paragraphs after the first (like the tech list) are softer grey */
 .project-card p + p { color: var(--color-text-secondary); }
+/* Row of project link icons, 16px apart with 16px above */
 .link-icons { display: flex; gap: var(--space-4); margin-top: var(--space-4); }
+/* Each icon link: centered icon in a 44px minimum tap target with slightly rounded corners */
 .link-icons a { display: grid; place-items: center; min-width: var(--control-min-size); min-height: var(--control-min-size); border-radius: var(--radius-sm); }
+/* Hovering an icon link gives it a grey background and lifts it 2px */
 .link-icons a:hover { background: var(--color-bg-card-hover); transform: translateY(-2px); }
+/* Icon images: 32px square, scaled to fit */
 .link-icons img { width: 2rem; height: 2rem; object-fit: contain; }
+/* Design and illustration image gallery */
 .gallery {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--space-6) var(--space-8);
-    width: min(68.75rem, 90vw);
-    margin: auto;
+    display: flex; /* Lay images out in rows */
+    flex-wrap: wrap; /* Wrap onto new rows when full */
+    align-items: flex-end; /* Line images up along their bottom edges */
+    gap: var(--space-6) var(--space-8); /* 24px between rows, 32px between images */
+    width: min(90.75rem, 90vw); /* Up to 1100px wide */
+    margin: auto; /* Center the gallery */
 }
+/* Center each gallery row */
 .gallery.design,
 .gallery.illustration { justify-content: center; }
+/* Wrapper around one gallery image */
 .gallery-item {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: fit-content;
-    height: fit-content;
-    max-width: 60%;
-    min-width: 0;
+    display: flex; /* Flex so the image can be centered */
+    align-items: center; /* Center the image vertically */
+    justify-content: center; /* Center the image horizontally */
+    width: fit-content; /* Shrink to the image width */
+    height: fit-content; /* Shrink to the image height */
+    max-width: 60%; /* Never wider than 60% of the gallery */
+    min-width: 0; /* Allow shrinking below the image's natural width */
 }
+/* Gallery image */
 .gallery-item img {
-    display: block;
-    width: auto;
-    height: auto;
-    max-width: 100%;
-    max-height: 36rem;
-    object-fit: scale-down;
+    display: block; /* Remove the inline gap under the image */
+    width: auto; /* Natural width */
+    height: auto; /* Natural height */
+    max-width: 100%; /* Never wider than its wrapper */
+    max-height: 36rem; /* Never taller than 576px */
+    object-fit: scale-down; /* Shrink to fit if needed, never enlarge */
 }
+/* Floating details card that follows the cursor over gallery images */
 .hover-details {
-    position: fixed;
-    z-index: 50;
-    width: min(36rem, calc(100vw - var(--space-8)));
-    padding: var(--space-10);
-    border: 1.25rem solid var(--color-bg-card);
-    background: var(--color-overlay);
-    color: var(--color-text-primary);
-    pointer-events: none;
-    transform: translate(var(--space-4), var(--space-4));
-    backdrop-filter: blur(4px);
+    position: fixed; /* Positioned against the viewport using the cursor coordinates */
+    z-index: 50; /* Sit above the rest of the page */
+    width: max-content; /* Shrink to fit the text instead of a fixed width */
+    max-width: min(36rem, calc(100vw - var(--space-8))); /* Wrap past 576px, always 32px narrower than the viewport */
+    padding: var(--space-10); /* 40px inner padding */
+    border: 1.25rem solid var(--color-bg-card); /* Thick 20px dark frame */
+    background: var(--color-overlay); /* Translucent dark background */
+    color: var(--color-text-primary); /* White text */
+    pointer-events: none; /* Let the mouse pass through so it doesn't block hovering */
+    transform: translate(var(--space-4), var(--space-4)); /* Default: 16px below and right of the cursor */
+    backdrop-filter: blur(4px); /* Blur the page behind the card */
 }
+/* Near the right edge: flip the card to the left of the cursor */
 .hover-details.align-left { transform: translate(calc(-100% - var(--space-4)), var(--space-4)); }
+/* Near the bottom edge: flip the card above the cursor */
 .hover-details.align-above { transform: translate(var(--space-4), calc(-100% - var(--space-4))); }
+/* Near the bottom-right corner: place the card above and to the left */
 .hover-details.align-left.align-above { transform: translate(calc(-100% - var(--space-4)), calc(-100% - var(--space-4))); }
+/* Details card title */
 .hover-details h3 {
-    font-family: var(--font-display);
-    font-size: var(--text-title-sm);
-    line-height: var(--leading-heading);
+    font-family: var(--font-display); /* Display font */
+    font-size: var(--text-title-sm); /* Small title size */
+    line-height: var(--leading-heading); /* Heading line height */
 }
+/* 12px between the title and description */
 .hover-details p { margin-top: var(--space-3); }
 
+/* Login page hero */
 .login-hero {
-    position: relative;
-    display: grid;
-    place-items: center;
-    height: 21.125rem;
-    padding: var(--space-10) var(--page-gutter);
-    overflow: hidden;
-    text-align: center;
+    position: relative; /* Anchor for the background pseudo-element */
+    display: grid; /* Grid so the title can be centered */
+    place-items: center; /* Center the title both ways */
+    height: 21.125rem; /* Fixed 338px tall */
+    padding: var(--space-10) var(--page-gutter); /* 40px top and bottom, page gutter on the sides */
+    overflow: hidden; /* Clip the rotated background to the hero */
+    text-align: center; /* Center the title text */
 }
+/* Spiral background layer, separate so it can be rotated without rotating the title */
 .login-hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: url('/assets/spirals2.svg') center / cover no-repeat;
-    transform: rotate(180deg);
+    content: ''; /* Required for the pseudo-element to render */
+    position: absolute; /* Taken out of flow */
+    inset: 0; /* Cover the whole hero */
+    background: url('/assets/spirals2.svg') center / cover no-repeat; /* Spiral art scaled to fill */
+    transform: rotate(180deg); /* Turn the art upside down */
 }
+/* Login title: positioned so it stacks above the background, large title size, tight line height */
 .login-hero h1 { position: relative; font-size: var(--text-title-lg); line-height: var(--leading-tight); }
+/* Login body: 48px above, page gutter on the sides */
 .login-main { padding: var(--space-12) var(--page-gutter) 0; }
+/* Login form: centered column with 48px between the fields panel, button and error */
 .login-form { display: flex; flex-direction: column; align-items: center; gap: var(--space-12); }
+/* Rounded panel holding the labels and inputs */
 .login-fields {
-    display: grid;
-    grid-template-columns: fit-content(100%) minmax(0, 1fr);
-    align-content: center;
-    gap: var(--space-6) var(--space-10);
-    width: min(46rem, 100%);
-    min-height: 26.5rem;
-    padding: var(--space-12) clamp(var(--space-8), 10vw, 7rem);
-    border-radius: var(--radius-panel);
-    background: var(--color-bg-card) url('/assets/login-panel.svg') center / cover no-repeat;
+    display: grid; /* Two-column grid of label and input */
+    grid-template-columns: fit-content(100%) minmax(0, 1fr); /* Labels as wide as needed, inputs take the rest */
+    align-content: center; /* Center the rows vertically in the panel */
+    gap: var(--space-6) var(--space-10); /* 24px between rows, 40px between label and input */
+    width: min(46rem, 100%); /* Up to 736px wide */
+    min-height: 26.5rem; /* At least 424px tall */
+    padding: var(--space-12) clamp(var(--space-8), 10vw, 7rem); /* 48px top and bottom, 32px to 112px on the sides */
+    border-radius: var(--radius-panel); /* Very rounded 96px corners */
+    background: var(--color-bg-card) url('/assets/login-panel.svg') center / cover no-repeat; /* Dark fill with panel art on top */
 }
+/* Field labels: UI label size, readable line height, right-aligned next to their input */
 .login-fields label { font-size: var(--text-display-ui); line-height: var(--leading-body); text-align: right; }
+/* Text inputs */
 .login-fields input {
-    min-width: 0;
-    padding-inline: var(--space-4);
-    border-radius: var(--radius-md);
-    background: var(--color-bg-input);
-    color: var(--color-text-on-input);
-    font-size: var(--text-body);
+    min-width: 0; /* Allow shrinking inside the grid column */
+    padding-inline: var(--space-4); /* 16px padding on the left and right */
+    border-radius: var(--radius-md); /* Rounded 16px corners */
+    background: var(--color-bg-input); /* Light grey field */
+    color: var(--color-text-on-input); /* Dark text on the light field */
+    font-size: var(--text-body); /* Body text size */
 }
+/* Submit button */
 .login-form button {
-    width: min(15rem, 100%);
-    min-height: var(--space-12);
-    border-radius: var(--radius-pill);
-    background: var(--color-bg-card);
-    font-size: var(--text-display-ui);
-    line-height: var(--leading-body);
+    width: min(15rem, 100%); /* Up to 240px wide */
+    min-height: var(--space-12); /* At least 48px tall */
+    border-radius: var(--radius-pill); /* Pill shape */
+    background: var(--color-bg-card); /* Dark fill */
+    font-size: var(--text-display-ui); /* UI label size */
+    line-height: var(--leading-body); /* Readable line height */
 }
+/* Hovering the button lightens it and lifts it 4px */
 .login-form button:hover { background: var(--color-bg-card-hover); transform: translateY(-4px); }
 
+/* While submitting: grey text, busy cursor, no hover lift */
 .login-form button:disabled { color: var(--color-text-disabled); cursor: progress; transform: none; }
+/* Login error message: soft grey, body size, centered */
 .login-error { color: var(--color-text-secondary); font-size: var(--text-body); text-align: center; }
 
+/* Site footer */
 footer {
-    position: relative;
-    display: flex;
-    align-items: start;
-    height: 19.625rem;
-    margin-top: var(--section-gap);
-    padding: var(--space-12) var(--page-gutter);
-    background: url('/assets/spirals1.svg') top center / cover no-repeat;
-    font-size: var(--text-body);
+    position: relative; /* Anchor for positioned children */
+    display: flex; /* Flex container for the inner grid */
+    align-items: start; /* Keep content at the top */
+    height: 19.625rem; /* Fixed 314px tall */
+    margin-top: var(--section-gap); /* Space above the footer */
+    padding: var(--space-12) var(--page-gutter); /* 48px top and bottom, page gutter on the sides */
+    background: url('/assets/spirals1.svg') top center / cover no-repeat; /* Spiral art anchored to the top */
+    font-size: var(--text-body); /* Body text size */
 }
+/* Footer content: four equal columns 32px apart, top-aligned, full width, stacked above the background */
 footer > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-8); align-items: start; width: 100%; position: relative; }
+/* Credit block on the right */
 footer .footer-credit {
-    display: flex;
-    flex-direction: column;
-    align-items: end;
-    gap: var(--space-2);
-    grid-column: 3 / 5;
-    text-align: right;
+    display: flex; /* Stack the mark and text */
+    flex-direction: column; /* Vertically */
+    align-items: end; /* Align to the right edge */
+    gap: var(--space-2); /* 8px between items */
+    grid-column: 3 / 5; /* Span the last two columns */
+    text-align: right; /* Right-align the text */
 }
+/* Credit text: body size, softer grey */
 footer .footer-credit p { font-size: var(--text-body); color: var(--color-text-secondary); }
+/* Footer logo mark: 48px square with no top margin */
 footer img.footer-mark { width: var(--space-12); height: var(--space-12); margin-top: 0; }
+/* Contact block: items stacked in a left-aligned column */
 footer .contact { display: flex; flex-direction: column; align-items: start; }
+/* Footer paragraphs: display font at UI label size */
 footer p { font-family: var(--font-display); font-size: var(--text-display-ui); }
+/* Footer links: 44px minimum tap target, soft grey, underlined */
 footer a { min-height: var(--control-min-size); color: var(--color-text-secondary); text-decoration: underline; }
+/* Footer links turn white on hover */
 footer a:hover { color: var(--color-text-primary); }
+/* Footer icons: 32px square with 8px above */
 footer img { width: 2rem; height: 2rem; margin-top: var(--space-2); }
+/* Social icons row: 5px apart, vertically centered, wraps if crowded */
 footer .social-icons { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
 
+/* Phone and small tablet layout */
 @media (max-width: 760px) {
+    /* Nav: tighter 8px gaps and side padding */
     .top-nav { gap: var(--space-2); padding-inline: var(--space-2); }
+    /* Nav items: body text size and thinner 1px divider lines */
     .top-nav button, .top-nav .nav-greeting { font-size: var(--text-body); border-width: var(--border-hairline); }
+    /* Home hero: shorter (650px), less padding, 8px gap */
     .home-hero { min-height: 40.625rem; padding: var(--space-8) var(--space-6); gap: var(--space-2); }
+    /* Hero copy: 58% of the hero width, at least 580px tall */
     .home-copy { width: 58%; min-height: 580px; }
+    /* Monogram takes the remaining width */
     .monogram { width: 36%; }
+    /* Home and work bodies: smaller 80px section gaps */
     .home-main, .work-main { gap: var(--space-20); padding-top: var(--space-20); }
+    /* About: stack the portrait above the copy, 32px apart */
     .about { flex-direction: column; gap: var(--space-8); }
+    /* Portrait and copy each take the full width */
     .portrait-column, .about-copy { width: 100%; }
+    /* Center the portrait column */
     .portrait-column { text-align: center; }
+    /* Center the portrait caption */
     .portrait-column > p { justify-content: center; }
+    /* About bubble: shorter (540px) with body-size text */
     .about-copy { min-height: 33.75rem; font-size: var(--text-body); }
+    /* Less padding inside each bubble */
     .about-copy p { padding: var(--space-8) var(--space-6); }
+    /* Showcase cards: 12px apart */
     .showcase-grid { gap: var(--space-3); }
+    /* Showcase tiles: 192px tall with smaller corners */
     .showcase-grid span { height: 12rem; border-radius: var(--radius-md); }
+    /* Showcase labels keep the UI label size */
     .showcase-grid button { font-size: var(--text-display-ui); }
+    /* Stack logos row: 230px tall */
     .stack > div { height: 230px; }
+    /* Work hero: 450px tall */
     .work-hero { height: 450px; }
+    /* Work tabs: 8px apart with 12px side padding */
     .work-tabs { gap: var(--space-2); padding: 0 var(--space-3); }
+    /* Work tabs: UI label size and 44px minimum height */
     .work-tabs button { font-size: var(--text-display-ui); min-height: var(--control-min-size); }
+    /* Project cards: stack the image above the text, both full width */
     .project-card { flex-direction: column; align-items: stretch; }
+    /* Project image: fixed size, 330px tall, thinner 24px frame */
     .project-image { flex: none; height: 330px; border-width: 24px; }
+    /* Gallery: 12px gaps */
     .gallery { gap: var(--space-3); }
+    /* Gallery: 12px gaps (duplicate of the line above) */
     .gallery { gap: var(--space-3); }
+    /* Gallery images: no taller than 384px */
     .gallery-item img { max-height: 24rem; }
+    /* Hide the hover card, since touch screens have no hover */
     .hover-details { display: none; }
+    /* Login hero: 240px tall */
     .login-hero { height: 15rem; }
+    /* Login panel */
     .login-fields {
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-2);
-        min-height: 0;
-        padding: var(--space-16) var(--space-8);
-        border-radius: var(--radius-xl);
+        grid-template-columns: minmax(0, 1fr); /* Single column, each label above its input */
+        gap: var(--space-2); /* 8px between rows */
+        min-height: 0; /* Drop the minimum height */
+        padding: var(--space-16) var(--space-8); /* 64px top and bottom, 32px on the sides */
+        border-radius: var(--radius-xl); /* Smaller 40px corners */
     }
+    /* Left-align labels now that they sit above the inputs */
     .login-fields label { text-align: left; }
+    /* Inputs: 44px minimum tap target with 16px below */
     .login-fields input { min-height: var(--control-min-size); margin-bottom: var(--space-4); }
+    /* Footer: 80px above */
     footer { margin-top: var(--space-20); }
 }
