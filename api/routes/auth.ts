@@ -3,20 +3,20 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { verifyPassword } from '../services/password.ts'
 import { generateToken, hashToken } from '../services/session-token.ts'
 import { findUserForLogin, type User } from '../db/users.ts'
-import { createSession, deleteExpiredSessions, deleteSession, findSessionUser } from '../db/sessions.ts'
+import { createSession, deleteExpiredSessions, deleteSession } from '../db/sessions.ts'
+import { COOKIE_NAME } from '../middleware/session.ts'
+import type { AppEnv } from '../types.ts'
 
 import { clearAttempts, countAttempts, recordAttempt } from '../db/rate-limits.ts'
 
 const MAX_FAILED_LOGINS = 5
 const LOGIN_WINDOW_MS = 15 * 60 * 1000
 
-const COOKIE_NAME = 'session'
-
 // A real hash of a throwaway password, checked when the email isn't found so a
 // wrong email takes as long as a wrong password (DESIGN 7.1)
 const DUMMY_HASH = 'pbkdf2-sha256$100000$ym4+s92ZzaTRr72XYQRk+g==$TDfT0Ly3rHwMfOtb7shGApUpQjMcl21b/LgyAfpji6E='
 
-const auth = new Hono<{ Bindings: Env }>()
+const auth = new Hono<AppEnv>()
 
 // Every auth response is about one person, so browsers and caches must never store it
 auth.use(async (c, next) => {
@@ -63,11 +63,8 @@ auth.post('/login', async (c) => {
     return c.json({ user: publicUser(found.user) })
 })
 
-auth.get('/me', async (c) => {
-    const token = getCookie(c, COOKIE_NAME)
-    const user = token ? await findSessionUser(c.env.DB, await hashToken(token)) : null
-    return c.json({ user: user ? publicUser(user) : null })
-})
+// loadSession has already looked the session up
+auth.get('/me', (c) => c.json({ user: c.var.user ? publicUser(c.var.user) : null }))
 
 auth.post('/logout', async (c) => {
     const token = getCookie(c, COOKIE_NAME)

@@ -1,9 +1,10 @@
 import type { MiddlewareHandler } from 'hono'
+import type { AppEnv } from '../types.ts'
 
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS']
 
 // Rejects state-changing requests that don't come from this site as JSON (DESIGN 7.2)
-export const checkOrigin: MiddlewareHandler<{ Bindings: Env }> = async (c, next) => {
+export const checkOrigin: MiddlewareHandler<AppEnv> = async (c, next) => {
     if (SAFE_METHODS.includes(c.req.method)) return next()
 
     if (c.req.header('Origin') !== new URL(c.req.url).origin) {
