@@ -1,0 +1,29 @@
+import { createBrowserRouter, redirect } from 'react-router'
+import App, { Home, Login, WorkPage } from './App'
+
+// Links from before React Router used hashes (/#design). Rewrite them to the real
+// URL before the router reads the address bar. #contact is left alone: it's the footer anchor
+const LEGACY_HASHES: Record<string, string> = {
+    '#home': '/',
+    '#programming': '/work/programming',
+    '#design': '/work/design',
+    '#illustration': '/work/illustration',
+    '#login': '/login',
+}
+const legacyPath = location.pathname === '/' ? LEGACY_HASHES[location.hash] : undefined
+if (legacyPath) history.replaceState(null, '', legacyPath)
+
+// Every page has its own URL (DESIGN 9.1). Unknown paths go home
+export const router = createBrowserRouter([
+    {
+        path: '/',
+        Component: App,
+        children: [
+            { index: true, Component: Home },
+            { path: 'work', loader: () => redirect('/work/programming') },
+            { path: 'work/:category', Component: WorkPage },
+            { path: 'login', Component: Login },
+            { path: '*', loader: () => redirect('/') },
+        ],
+    },
+])

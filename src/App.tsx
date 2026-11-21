@@ -1,4 +1,5 @@
 import { useEffect, useState, type PointerEvent, type SubmitEvent } from 'react'
+import { Link, Navigate, Outlet, ScrollRestoration, useNavigate, useParams, useSearchParams } from 'react-router'
 import {
     designWork,
     illustrationWork,
@@ -9,8 +10,15 @@ import {
 import { useAuth } from './lib/auth'
 
 const A = '/assets/'
-type View = 'home' | 'programming' | 'design' | 'illustration' | 'login'
-type WorkView = Exclude<View, 'home' | 'login'>
+const CATEGORIES = ['programming', 'design', 'illustration'] as const
+type WorkView = (typeof CATEGORIES)[number]
+
+// Sets the browser tab title while a page is showing
+function usePageTitle(title: string) {
+    useEffect(() => {
+        document.title = title
+    }, [title])
+}
 
 const work = {
     programming: {
@@ -30,18 +38,20 @@ const work = {
     },
 }
 
-function Nav({ go }: { go: (view: View) => void }) {
+function Nav() {
+    const navigate = useNavigate()
     return (
         <nav className="top-nav" aria-label="Main navigation">
-            <button onClick={() => go('home')}>home</button>
-            <button onClick={() => go('programming')}>my work</button>
+            <button onClick={() => navigate('/')}>home</button>
+            <button onClick={() => navigate('/work/programming')}>my work</button>
             <button onClick={() => document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' })}>contact me</button>
         </nav>
     )
 }
 
-function Footer({ go }: { go: (view: View) => void }) {
+function Footer() {
     const { user, logout } = useAuth()
+    const navigate = useNavigate()
     return (
         <footer id="contact">
             <div>
@@ -66,22 +76,14 @@ function Footer({ go }: { go: (view: View) => void }) {
                             <button
                                 onClick={async () => {
                                     await logout()
-                                    go('home')
+                                    navigate('/')
                                 }}
                             >
                                 log out
                             </button>
                         </div>
                     ) : (
-                        <a
-                            href="#login"
-                            onClick={(event) => {
-                                event.preventDefault()
-                                go('login')
-                            }}
-                        >
-                            log in
-                        </a>
+                        <Link to="/login">log in</Link>
                     )}
                 </div>
             </div>
@@ -89,15 +91,16 @@ function Footer({ go }: { go: (view: View) => void }) {
     )
 }
 
-function WorkHero({ active, go }: { active: WorkView; go: (view: View) => void }) {
+function WorkHero({ active }: { active: WorkView }) {
+    const navigate = useNavigate()
     return (
         <header>
-            <Nav go={go} />
+            <Nav />
             <div className="work-hero">
                 <h1>My work</h1>
                 <div className="work-tabs" aria-label="Portfolio categories">
-                    {(['programming', 'design', 'illustration'] as const).map((tab) => (
-                        <button className={active === tab ? 'active' : ''} aria-current={active === tab ? 'page' : undefined} onClick={() => go(tab)} key={tab}>
+                    {CATEGORIES.map((tab) => (
+                        <button className={active === tab ? 'active' : ''} aria-current={active === tab ? 'page' : undefined} onClick={() => navigate(`/work/${tab}`)} key={tab}>
                             {tab}
                         </button>
                     ))}
@@ -193,10 +196,16 @@ function Gallery({ type }: { type: 'design' | 'illustration' }) {
     )
 }
 
-function WorkPage({ active, go }: { active: WorkView; go: (view: View) => void }) {
+// /work/:category. An unknown category falls back to programming
+export function WorkPage() {
+    const { category } = useParams()
+    const active = CATEGORIES.find((item) => item === category)
+    usePageTitle(`${active ? work[active].title : 'my work'} — Amari Booth`)
+    if (!active) return <Navigate to="/work/programming" replace />
+
     return (
         <>
-            <WorkHero active={active} go={go} />
+            <WorkHero active={active} />
             <main className="work-main">
                 <section className="work-intro">
                     <h2>{work[active].title}</h2>
@@ -204,15 +213,25 @@ function WorkPage({ active, go }: { active: WorkView; go: (view: View) => void }
                 </section>
                 {active === 'programming' ? <Programming /> : <Gallery type={active} />}
             </main>
-            <Footer go={go} />
+            <Footer />
         </>
     )
 }
 
-function Login({ go }: { go: (view: View) => void }) {
+// Where to go after logging in: ?next= if it's a path on this site, otherwise home.
+// Requiring one leading slash (not two) stops ?next=//evil.example sending people off-site
+function afterLoginPath(next: string | null) {
+    return next?.startsWith('/') && !next.startsWith('//') ? next : '/'
+}
+
+// /login, and /login?next=/some/page when a logged-in page sent the visitor here
+export function Login() {
     const { login } = useAuth()
+    const navigate = useNavigate()
+    const [searchParams] = useSearchParams()
     const [error, setError] = useState('')
     const [pending, setPending] = useState(false)
+    usePageTitle('log in — Amari Booth')
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -221,7 +240,7 @@ function Login({ go }: { go: (view: View) => void }) {
         setPending(true)
         try {
             await login(String(form.get('email')), String(form.get('password')))
-            go('home')
+            navigate(afterLoginPath(searchParams.get('next')), { replace: true })
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Something went wrong, try again')
         } finally {
@@ -231,7 +250,7 @@ function Login({ go }: { go: (view: View) => void }) {
     return (
         <>
             <header>
-                <Nav go={go} />
+                <Nav />
                 <section className="login-hero">
                     <h1>welcome back</h1>
                 </section>
@@ -248,32 +267,26 @@ function Login({ go }: { go: (view: View) => void }) {
                     <button type="submit" disabled={pending}>{pending ? 'logging in…' : 'log in'}</button>
                 </form>
             </main>
-            <Footer go={go} />
+            <Footer />
         </>
     )
 }
 
-function Home({ go }: { go: (view: View) => void }) {
+// /
+export function Home() {
+    const navigate = useNavigate()
+    usePageTitle('Amari Booth — Portfolio')
     return (
         <>
             <header>
-                <Nav go={go} />
+                <Nav />
                 <section className="home-hero">
                     <div className="home-copy">
                         <h1>Amari Booth</h1>
                         <div>
                             <p>welcome to my website</p>
                             <p className="home-cta">
-                                View{' '}
-                                <a
-                                    href="#programming"
-                                    onClick={(event) => {
-                                        event.preventDefault()
-                                        go('programming')
-                                    }}
-                                >
-                                    my work
-                                </a>
+                                View <Link to="/work/programming">my work</Link>
                             </p>
                         </div>
                     </div>
@@ -297,8 +310,8 @@ function Home({ go }: { go: (view: View) => void }) {
                     <h2>work showcase</h2>
                     <p>some of my highlighted work</p>
                     <div className="showcase-grid">
-                        {(['programming', 'design', 'illustration'] as const).map((item) => (
-                            <button onClick={() => go(item)} key={item}>
+                        {CATEGORIES.map((item) => (
+                            <button onClick={() => navigate(`/work/${item}`)} key={item}>
                                 <span />
                                 <u>{item === 'design' ? 'design work' : item}</u>
                             </button>
@@ -314,26 +327,18 @@ function Home({ go }: { go: (view: View) => void }) {
                 </section>
                 */}
             </main>
-            <Footer go={go} />
+            <Footer />
         </>
     )
 }
 
+// The root layout every page renders inside. ScrollRestoration starts each new page
+// at the top and puts the scroll position back on back/forward
 export default function App() {
-    const initial = location.hash.slice(1) as View
-    const [view, setView] = useState<View>(['home', 'programming', 'design', 'illustration', 'login'].includes(initial) ? initial : 'home')
-    const go = (next: View) => {
-        setView(next)
-        history.replaceState(null, '', `#${next}`)
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
-    useEffect(() => {
-        document.title =
-            view === 'home' ? 'Amari Booth — Portfolio' : `${view === 'login' ? 'log in' : work[view].title} — Amari Booth`
-    }, [view])
     return (
         <div className="site">
-            {view === 'home' ? <Home go={go} /> : view === 'login' ? <Login go={go} /> : <WorkPage active={view} go={go} />}
+            <Outlet />
+            <ScrollRestoration />
         </div>
     )
 }
