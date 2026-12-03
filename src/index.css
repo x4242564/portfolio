@@ -405,6 +405,9 @@ h2 { font-size: var(--text-title-lg); line-height: var(--leading-tight); }
 /* Hidden count: soft grey metadata in the body font */
 .admin-stats small { font-family: var(--font-body); font-size: var(--text-body); color: var(--color-text-secondary); }
 
+/* Images section on the dashboard: 96px below the work cards */
+.admin-storage { margin-top: var(--space-24); }
+
 /* Pill button or button-styled link (new piece, manage work, save), like the login button */
 .admin-button {
     display: inline-grid; /* Center the label both ways */

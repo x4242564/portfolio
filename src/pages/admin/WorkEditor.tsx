@@ -6,6 +6,7 @@ import {
     adminRequest,
     ApiError,
     CATEGORIES,
+    discardUpload,
     IMAGE_TYPES,
     loginPathForHere,
     MAX_IMAGE_BYTES,
@@ -58,6 +59,9 @@ export function Component() {
     const [error, setError] = useState('')
     const [pending, setPending] = useState(false)
     const [uploading, setUploading] = useState(false)
+    // The image uploaded in this visit and not saved yet. If another upload replaces it before
+    // saving, nothing will ever use it, so it's deleted straight away
+    const [unsavedUpload, setUnsavedUpload] = useState<string | null>(null)
     usePageTitle(`${item ? 'edit' : 'new'} piece — Amari Booth`)
 
     function set<K extends keyof WorkInput>(key: K, value: WorkInput[K]) {
@@ -98,6 +102,8 @@ export function Component() {
         try {
             const src = await uploadImage(file)
             setForm((current) => ({ ...current, image: { ...current.image, src } }))
+            if (unsavedUpload) void discardUpload(unsavedUpload)
+            setUnsavedUpload(src)
         } catch (err) {
             if (err instanceof ApiError && err.status === 401) return navigate(loginPathForHere())
             setError(err instanceof Error ? err.message : 'Upload failed, try again')

@@ -1,5 +1,7 @@
-import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router'
+import { useState } from 'react'
+import { Link, useLoaderData, useNavigate, type LoaderFunctionArgs } from 'react-router'
 import { Footer, Nav, usePageTitle } from '../../App'
+import { adminRequest, ApiError, loginPathForHere } from '../../lib/admin'
 import { loginRedirect, useAuth } from '../../lib/auth'
 
 // What GET /api/admin/summary sends. Mirrors WorkCounts in api/db/work.ts
@@ -21,7 +23,22 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export function Component() {
     const { user } = useAuth()
     const { work } = useLoaderData() as Summary
+    const navigate = useNavigate()
+    const [cleanup, setCleanup] = useState<{ pending: boolean; message: string }>({ pending: false, message: '' })
     usePageTitle('dashboard — Amari Booth')
+
+    // Runs the daily unused-image cleanup now and says what it did
+    async function handleCleanup() {
+        setCleanup({ pending: true, message: '' })
+        try {
+            const { checked, deleted } = await adminRequest<{ checked: number; deleted: number }>('POST', '/cleanup', {})
+            const images = (n: number) => `${n} uploaded image${n === 1 ? '' : 's'}`
+            setCleanup({ pending: false, message: deleted ? `Removed ${images(deleted)} no piece was using.` : `Checked ${images(checked)}: nothing unused to remove.` })
+        } catch (err) {
+            if (err instanceof ApiError && err.status === 401) return navigate(loginPathForHere())
+            setCleanup({ pending: false, message: err instanceof Error ? err.message : 'Something went wrong, try again' })
+        }
+    }
 
     const published = CATEGORIES.reduce((sum, category) => sum + work[category].published, 0)
     const hidden = CATEGORIES.reduce((sum, category) => sum + work[category].hidden, 0)
@@ -54,6 +71,14 @@ export function Component() {
                             </li>
                         ))}
                     </ul>
+                </section>
+                <section className="admin-section admin-storage" aria-labelledby="admin-storage-heading">
+                    <h2 id="admin-storage-heading">images</h2>
+                    <p>Uploads no piece uses are removed every day once they're a day old. Run it now:</p>
+                    <button className="admin-button" onClick={handleCleanup} disabled={cleanup.pending}>
+                        {cleanup.pending ? 'checking…' : 'remove unused images'}
+                    </button>
+                    {cleanup.message && <p role="status">{cleanup.message}</p>}
                 </section>
             </main>
             <Footer />

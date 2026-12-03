@@ -67,3 +67,9 @@ export async function uploadImage(file: File): Promise<string> {
     }
     return data.src as string
 }
+
+// Asks the server to delete an upload the editor replaced before saving. Best effort: if it
+// fails, the daily cleanup removes the file later, so errors are ignored
+export async function discardUpload(src: string) {
+    await adminRequest('DELETE', '/uploads', { src }).catch(() => undefined)
+}
