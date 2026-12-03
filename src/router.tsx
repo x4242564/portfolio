@@ -29,7 +29,12 @@ export const router = createBrowserRouter([
             {
                 path: 'admin',
                 loader: requireUserLoader,
-                children: [{ index: true, lazy: () => import('./pages/admin/Dashboard') }],
+                children: [
+                    { index: true, lazy: () => import('./pages/admin/Dashboard') },
+                    { path: 'work', lazy: () => import('./pages/admin/ManageWork') },
+                    { path: 'work/new', lazy: () => import('./pages/admin/WorkEditor') },
+                    { path: 'work/:id', lazy: () => import('./pages/admin/WorkEditor') },
+                ],
             },
             { path: '*', loader: () => redirect('/') },
         ],

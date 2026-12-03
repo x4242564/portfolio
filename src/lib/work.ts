@@ -2,6 +2,9 @@
 // change both together until the shared schemas exist (DESIGN 9.2, shared/schemas.ts)
 export type WorkLinks = { github?: string; website?: string; devpost?: string }
 
+// A link outside the three with icons, shown by its label
+export type ExtraLink = { label: string; url: string }
+
 export type WorkItem = {
     id: number
     slug: string
@@ -14,6 +17,7 @@ export type WorkItem = {
     tools: string[]
     image: { src: string; alt: string }
     links: WorkLinks
+    extraLinks: ExtraLink[]
     sortOrder: number
     published: boolean
 }

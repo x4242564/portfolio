@@ -144,6 +144,17 @@ function Programming({ items }: { items: WorkItem[] }) {
                         <p>{project.summary}</p>
                         <p>{project.tools.join(' · ')}</p>
                         <LinkIcons links={project.links} className={index === 0 ? 'flex' : ''} />
+                        {project.extraLinks.length > 0 && (
+                            <ul className="extra-link-list">
+                                {project.extraLinks.map((link) => (
+                                    <li key={link.url}>
+                                        <a href={link.url} target="_blank" rel="noreferrer">
+                                            {link.label}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
                     </div>
                 </article>
             ))}

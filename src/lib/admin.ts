@@ -1,0 +1,52 @@
+import type { LoaderFunctionArgs } from 'react-router'
+import { loginRedirect } from './auth'
+import type { WorkItem } from './work'
+
+// Categories and purposes the editor offers. Must match api/db/work.ts and the CHECKs in 0002_work.sql
+export const CATEGORIES = ['programming', 'design', 'illustration', 'game'] as const
+export const PURPOSES = ['personal', 'school', 'commission', 'professional', 'competition'] as const
+
+// What the editor sends to create or update a piece. Mirrors WorkInput in api/services/work-input.ts
+export type WorkInput = Omit<WorkItem, 'id'>
+
+// An API error with the server's { error: { code, message } } attached
+export class ApiError extends Error {
+    constructor(
+        readonly status: number,
+        readonly code: string,
+        message: string,
+    ) {
+        super(message)
+    }
+}
+
+// JSON request to the admin API. Always sends Content-Type: application/json, which the
+// Origin middleware requires on every write, DELETE included. Throws ApiError when not ok
+export async function adminRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const response = await fetch(`/api/admin${path}`, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    if (response.status === 204) return undefined as T
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok) {
+        throw new ApiError(response.status, data.error?.code ?? 'error', data.error?.message ?? `Request failed (${response.status})`)
+    }
+    return data as T
+}
+
+// adminRequest for route loaders: a 401 means the session ended, so send the visitor to log in
+export async function adminLoad<T>(path: string, { request }: LoaderFunctionArgs): Promise<T> {
+    try {
+        return await adminRequest<T>('GET', path)
+    } catch (error) {
+        if (error instanceof ApiError && error.status === 401) throw loginRedirect(request)
+        throw error
+    }
+}
+
+// The login page for an event handler (not a loader) that got a 401 mid-visit
+export function loginPathForHere() {
+    return `/login?next=${encodeURIComponent(location.pathname + location.search)}`
+}

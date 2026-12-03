@@ -206,6 +206,7 @@ CREATE TABLE work_item (
     image_src   TEXT NOT NULL,                               -- '/assets/x.png' (repo) or '/media/<key>' (R2)
     image_alt   TEXT NOT NULL,
     links       TEXT NOT NULL DEFAULT '{}' CHECK (JSON_VALID(links)),   -- { github?, website?, devpost? }
+    extra_links TEXT NOT NULL DEFAULT '[]' CHECK (JSON_VALID(extra_links)), -- [{ label, url }], added by 0003_work_extra_links.sql
     sort_order  INTEGER NOT NULL DEFAULT 0,
     published   INTEGER NOT NULL DEFAULT 1 CHECK (published IN (0, 1)),
     created_at  TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now')),
@@ -293,10 +294,14 @@ The API is REST over JSON under `/api`. Request bodies are validated with Zod (t
 | **Portfolio** ||||
 | GET | `/api/work?category=` | Published items in one category, ordered by `sort_order` | 2 |
 | GET | `/api/work/:slug` | One item | 2 |
+| GET | `/api/admin/summary` 🔒 | Work counts per category, published and hidden (Dashboard) | 4 |
 | GET | `/api/admin/work` 🔒 | All items, including unpublished (for Manage Work) | 5 |
-| POST | `/api/work` 🔒 | Create (JSON; the image is uploaded first via `/api/uploads`) | 5 |
-| PATCH | `/api/work/:id` 🔒 | Update (also used for reorder and publish) | 5 |
-| DELETE | `/api/work/:id` 🔒 | Delete, plus the item's R2 image | 5 |
+| GET | `/api/admin/work/:id` 🔒 | One item, published or not (for the editor) | 5 |
+| POST | `/api/admin/work` 🔒 | Create. The whole piece as JSON, checked field by field in `api/services/work-input.ts`; 409 if the slug is taken. Images are repo paths (`/assets/...`) until uploads exist | 5 |
+| PATCH | `/api/admin/work/:id` 🔒 | Update. The editor sends the whole piece, so this replaces every editable field (also used for order and publish) | 5 |
+| DELETE | `/api/admin/work/:id` 🔒 | Delete (and, once uploads exist, the item's R2 image) | 5 |
+
+The write routes live under `/api/admin/` rather than `/api/work` so that one `requireUser` mount covers every logged-in route.
 | **Media** ||||
 | POST | `/api/uploads` 🔒 | `multipart/form-data` image → validated → stored in R2 → returns `{ src: '/media/<key>' }` | 5 |
 | GET | `/media/:key+` | Stream an image from R2 (edge-cached, immutable) | 5 |
@@ -445,7 +450,7 @@ Every page has its own URL, works with the back button, and can be bookmarked or
 | 5 | `/login` | **Log In** | Public, and redirects to the dashboard if already logged in | `action` → `/api/auth/login` | 4 |
 | 6 | `/admin` | **Dashboard**: "Welcome back, *name*", with counts and links | 🔒 Logged in | `loader` → `/api/auth/me` + counts | 4 |
 | 7 | `/admin/work` | **Manage Work**: list, edit, delete (CRUD) | 🔒 Logged in | `loader` → `/api/admin/work` | 5 |
-| 8 | `/admin/work/new`, `/admin/work/:id` | **Work Editor**: create and update form | 🔒 Logged in | `action` → `POST`/`PATCH /api/work` | 5 |
+| 8 | `/admin/work/new`, `/admin/work/:id` | **Work Editor**: create and update form | 🔒 Logged in | `loader` → `/api/admin/work/:id`; submit → `POST`/`PATCH /api/admin/work` | 5 |
 | 9 | `/admin/messages` | **Inbox** | 🔒 Logged in | `loader` → `/api/messages` | 6 |
 
 That's **9 pages: 5 public and 4 that require login** (R4, R5). Pages 1–3 and 5–8 alone already make 7, so the requirement is met even if the inbox slips.
@@ -560,6 +565,10 @@ The schedule runs backwards from the **2026-12-01** due date. It has a buffer be
 | 7 | **Buffer + submission** | Nov 30 | Run the requirements checklist (§1.1) on the deployed site; fix gaps; demo account created for the instructor; submit | all |
 | — | *Stretch:* polish | after Dec 1 | Custom domain, drag-to-reorder, OG meta injection, existing images copied to R2, CSP tuning | n/a |
 | — | ~~Blog~~ | n/a | Cancelled (§15) | n/a |
+
+**Progress (2026-12-03, editor fields):** tools are edited as tags (Enter or comma adds one, each has a remove button), and pieces can have up to 10 labelled additional links (`extra_links`, migration 0003), shown as text links on the public programming cards. Image upload is still planned (it will replace the image path field once R2 storage exists).
+
+**Progress (2026-12-03, Manage Work):** milestone 5's CRUD is built and tested (R6): `/admin/work` lists every piece with edit and delete, and `/admin/work/new` and `/admin/work/:id` share one editor form. The API is `GET/POST /api/admin/work` and `GET/PATCH/DELETE /api/admin/work/:id`, with input validation (https-only links, site-only image paths, slug format, enums) and a 409 for a taken slug. Still open in milestone 5: image upload to R2 (the editor takes an `/assets/...` path for now) and drag-to-reorder.
 
 **Progress (2026-12-03, later):** the Dashboard is built: `/admin` behind `requireUserLoader` (redirects to `/login?next=`), lazy-loaded from `src/pages/admin/`, with work counts from `GET /api/admin/summary` (tested, including the 401s). `/login` skips to the dashboard when already logged in, logging in defaults to `/admin`, and the footer greeting links there. Milestone 4 still needs the R8 browser-close Playwright test; Manage Work (milestone 5, R6) is next.
 

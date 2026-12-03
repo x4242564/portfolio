@@ -24,7 +24,8 @@ Use pnpm, not npm: npm can't install this project's dependencies.
 - `index.html` - Vite HTML shell: page metadata, favicon, and the `#root` element that loads `src/main.tsx`
 - `src/main.tsx` - React entrypoint; imports `src/index.css` and mounts the router inside `AuthProvider` into `#root`
 - `src/router.tsx` - React Router (data mode) route table: `/`, `/work/:category`, `/login`, and the logged-in `/admin` pages behind `requireUserLoader`; also rewrites old `/#design`-style hash links to real URLs
-- `src/pages/admin/` - Logged-in pages, lazy-loaded so visitors never download them (`Dashboard.tsx`: `/admin`, work counts from `GET /api/admin/summary`)
+- `src/pages/admin/` - Logged-in pages, lazy-loaded so visitors never download them (`Dashboard.tsx`: `/admin`, work counts; `ManageWork.tsx`: `/admin/work`, list with edit and delete; `WorkEditor.tsx`: `/admin/work/new` and `/admin/work/:id`, one form for create and update; `TagInput.tsx`: the tools tag field)
+- `src/lib/admin.ts` - `adminRequest()` for the `/api/admin` API (always sends JSON, throws `ApiError`), `adminLoad()` for route loaders (401 redirects to login), and the editor's category and purpose lists
 - `src/App.tsx` - The root layout (`App`, with `<Outlet />` and scroll restoration), the page components (`Home`, `WorkPage`, `Login`) and `workLoader`, which fetches a category's work before the page renders
 - `src/lib/work.ts` - `WorkItem` type and `fetchWork()` for `GET /api/work`. Mirrors `WorkItem` in `api/db/work.ts`; change both together
 - `seed/work.json` - Portfolio content (programming, design, and illustration work), seeded into D1. The database is the source of truth; edit this file and reseed to change content
@@ -36,10 +37,10 @@ Use pnpm, not npm: npm can't install this project's dependencies.
 - `src/lib/auth.tsx` - `AuthProvider` and `useAuth()`: loads `/api/auth/me` once and exposes `user`, `login` and `logout`. Also `requireUserLoader`, the route guard that sends logged-out visitors to `/login?next=<page>`
 - `api/worker.ts` - Worker entry: the Hono app, the middleware order (Origin check, session lookup, `requireUser` on `/api/admin/*`), and route mounting
 - `api/types.ts` - `AppEnv`, the Hono environment type every app, route and middleware shares (`Bindings` plus the `user` variable)
-- `api/routes/` - Route handlers (`auth.ts`: login, logout, me; `work.ts`: public `GET /api/work?category=` and `GET /api/work/:slug`; `admin.ts`: logged-in `GET /api/admin/summary`)
+- `api/routes/` - Route handlers (`auth.ts`: login, logout, me; `work.ts`: public `GET /api/work?category=` and `GET /api/work/:slug`; `admin.ts`: logged-in `GET /api/admin/summary` and the work CRUD at `/api/admin/work` and `/api/admin/work/:id`)
 - `api/middleware/` - Hono middleware (`origin.ts`: CSRF Origin and Content-Type check; `session.ts`: sets `c.var.user` from the session cookie; `require-user.ts`: 401 without a logged-in user)
 - `api/db/` - One module per table; the only place SQL is written. Values always go through `.bind()`
-- `api/services/` - Logic shared by the Worker and scripts (`password.ts`: PBKDF2 hashing; `session-token.ts`: tokens and their SHA-256)
+- `api/services/` - Logic shared by the Worker and scripts (`password.ts`: PBKDF2 hashing; `session-token.ts`: tokens and their SHA-256; `work-input.ts`: validates a work piece from the editor)
 - `migrations/` - D1 migrations. Never edit one that has been applied; add a new file instead
 - `scripts/` - Node scripts run with `node` directly (`create-user.ts`; `seed.ts`: turns `seed/work.json` into upserts and runs them with wrangler)
 - `test/` - Vitest tests (`*.test.ts`), plus the setup file that applies migrations to the test database

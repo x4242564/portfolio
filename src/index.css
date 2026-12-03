@@ -54,6 +54,10 @@
 .admin-hero,
 .admin-section h2,
 .admin-stats,
+.admin-button,
+.admin-list h3,
+.admin-actions,
+.admin-fields label,
 footer {
     font-family: var(--font-display); /* Display face for headings and UI */
 }
@@ -401,6 +405,140 @@ h2 { font-size: var(--text-title-lg); line-height: var(--leading-tight); }
 /* Hidden count: soft grey metadata in the body font */
 .admin-stats small { font-family: var(--font-body); font-size: var(--text-body); color: var(--color-text-secondary); }
 
+/* Pill button or button-styled link (new piece, manage work, save), like the login button */
+.admin-button {
+    display: inline-grid; /* Center the label both ways */
+    place-items: center; /* Centered */
+    width: min(15rem, 100%); /* Up to 240px wide */
+    min-height: var(--space-12); /* At least 48px tall */
+    margin-top: var(--space-8); /* 32px above */
+    border-radius: var(--radius-pill); /* Pill shape */
+    background: var(--color-bg-card); /* Dark fill */
+    font-size: var(--text-display-ui); /* UI label size */
+    transition: var(--duration-normal) var(--ease-standard); /* Smooth hover */
+}
+/* Hover lightens it and lifts it 4px */
+.admin-button:hover { background: var(--color-bg-card-hover); transform: translateY(-4px); }
+/* While saving: grey text, busy cursor, no lift */
+.admin-button:disabled { color: var(--color-text-disabled); cursor: progress; transform: none; }
+/* Text links inside admin pages: underlined soft grey, white on hover */
+.admin-section > p a, .admin-form > p a { color: var(--color-text-secondary); text-decoration: underline; }
+.admin-section > p a:hover, .admin-form > p a:hover { color: var(--color-text-primary); }
+/* Error message from the API: soft grey, body size, centered */
+.admin-error { margin-top: var(--space-6); color: var(--color-text-secondary); font-size: var(--text-body); text-align: center; }
+
+/* One category's pieces on Manage Work, 64px below the previous group */
+.admin-group { margin-top: var(--space-16); text-align: left; }
+/* Category heading: medium title, centered */
+.admin-group h2 { text-align: center; }
+/* List of pieces, 16px apart, 32px below the heading */
+.admin-list { display: flex; flex-direction: column; gap: var(--space-4); margin-top: var(--space-8); }
+/* One piece: thumbnail, details, actions in a row on a dark rounded card */
+.admin-list li {
+    display: flex; /* Row */
+    align-items: center; /* Vertically centered */
+    gap: var(--space-6); /* 24px between thumbnail, details and actions */
+    padding: var(--space-4) var(--space-6); /* 16px top and bottom, 24px sides */
+    border-radius: var(--radius-lg); /* Project-frame corners */
+    background: var(--color-bg-card); /* Dark fill */
+}
+/* Thumbnail: 80px square, cropped to fill, small rounded corners */
+.admin-list img { flex: none; width: 5rem; height: 5rem; object-fit: cover; border-radius: var(--radius-sm); }
+/* Details take the remaining width */
+.admin-list li > div:nth-of-type(1) { flex: 1; min-width: 0; }
+/* Piece title: UI label size */
+.admin-list h3 { font-size: var(--text-display-ui); line-height: var(--leading-heading); }
+/* Status line: soft grey body text */
+.admin-list p { color: var(--color-text-secondary); font-size: var(--text-body); }
+/* Edit and delete: side by side, 16px apart */
+.admin-actions { display: flex; gap: var(--space-4); font-size: var(--text-display-ui); }
+/* Edit link and delete button: 44px tap target, underlined, white on hover */
+.admin-actions a, .admin-actions button { min-height: var(--control-min-size); text-decoration: underline; color: var(--color-text-secondary); }
+.admin-actions a:hover, .admin-actions button:hover { color: var(--color-text-primary); }
+/* Delete in progress: grey, busy cursor */
+.admin-actions button:disabled { color: var(--color-text-disabled); cursor: progress; }
+
+/* Editor form: centered column, capped at the reading width */
+.admin-form { display: flex; flex-direction: column; align-items: center; width: min(100%, var(--content-reading)); margin-inline: auto; }
+/* Fields panel: label and field in two columns on a dark rounded panel, like the login form */
+.admin-fields {
+    display: grid; /* Two-column grid of label and field */
+    grid-template-columns: fit-content(100%) minmax(0, 1fr); /* Labels as wide as needed, fields take the rest */
+    align-items: center; /* Labels line up with their field */
+    gap: var(--space-4) var(--space-8); /* 16px between rows, 32px between label and field */
+    width: 100%; /* Full form width */
+    margin-top: var(--space-8); /* 32px above */
+    padding: var(--space-12) clamp(var(--space-6), 6vw, var(--space-16)); /* 48px top and bottom, 24px to 64px sides */
+    border-radius: var(--radius-panel); /* Very rounded corners */
+    background: var(--color-bg-card); /* Dark fill */
+}
+/* Labels: UI label size, right-aligned next to their field */
+.admin-fields label { font-size: var(--text-display-ui); line-height: var(--leading-body); text-align: right; }
+/* Text fields, dropdowns and text areas: light field with dark text, like the login inputs */
+.admin-fields input:not([type='checkbox']), .admin-fields select, .admin-fields textarea {
+    min-width: 0; /* Allow shrinking inside the grid column */
+    min-height: var(--control-min-size); /* 44px tap target */
+    padding: var(--space-2) var(--space-4); /* 8px top and bottom, 16px sides */
+    border-radius: var(--radius-md); /* Rounded 16px corners */
+    background: var(--color-bg-input); /* Light grey field */
+    color: var(--color-text-on-input); /* Dark text */
+    font-size: var(--text-body); /* Body text size */
+}
+/* Text areas: readable line height, resize vertically only */
+.admin-fields textarea { line-height: var(--leading-body); resize: vertical; }
+/* Published checkbox: 24px, left-aligned in its column */
+.admin-fields input[type='checkbox'] { justify-self: start; width: var(--space-6); height: var(--space-6); accent-color: var(--color-bg-input); }
+/* Label for a group of fields (not tied to one input), styled like the other labels */
+.admin-fields-label { font-family: var(--font-display); font-size: var(--text-display-ui); line-height: var(--leading-body); text-align: right; align-self: start; }
+
+/* Tag input: the tags, then the text box, then a hint */
+.tag-input { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+/* Tags wrap in a row, 8px apart */
+.tag-input ul { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+/* One tag: a light pill with its text and a remove button */
+.tag-input li {
+    display: flex; /* Text and button in a row */
+    align-items: center; /* Vertically centered */
+    gap: var(--space-1); /* 4px between text and button */
+    padding-left: var(--space-3); /* 12px before the text */
+    border-radius: var(--radius-pill); /* Pill shape */
+    background: var(--color-bg-input); /* Same light fill as the fields */
+    color: var(--color-text-on-input); /* Dark text */
+    font-size: var(--text-body); /* Body text size */
+}
+/* Remove button: 44px tap target, dark text, darker surface on hover */
+.tag-input li button { min-width: var(--control-min-size); min-height: var(--control-min-size); border-radius: var(--radius-pill); color: var(--color-text-on-input); }
+.tag-input li button:hover { background: var(--color-bg-card-hover); color: var(--color-text-primary); }
+/* Hint under the box: small soft grey text */
+.tag-input p, .extra-links-add { color: var(--color-text-secondary); font-size: var(--text-body); }
+
+/* Additional links: one row per link, then the add button */
+.extra-links { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+/* One row: label box, URL box (wider), remove button */
+.extra-link { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; gap: var(--space-2); }
+/* Inputs in a link row match the other fields */
+.extra-link input {
+    min-width: 0; /* Allow shrinking inside the grid */
+    min-height: var(--control-min-size); /* 44px tap target */
+    padding: var(--space-2) var(--space-4); /* 8px top and bottom, 16px sides */
+    border-radius: var(--radius-md); /* Rounded 16px corners */
+    background: var(--color-bg-input); /* Light grey field */
+    color: var(--color-text-on-input); /* Dark text */
+    font-size: var(--text-body); /* Body text size */
+}
+/* Remove and add: underlined text buttons with a 44px tap target, white on hover */
+.extra-link button, .extra-links-add { justify-self: start; min-height: var(--control-min-size); text-decoration: underline; }
+.extra-link button { color: var(--color-text-secondary); font-size: var(--text-body); }
+.extra-link button:hover, .extra-links-add:hover { color: var(--color-text-primary); }
+
+/* Public project cards: additional links as underlined labels in a wrapping row, 16px apart */
+.extra-link-list { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-top: var(--space-3); font-size: var(--text-body-lg); }
+.extra-link-list a { display: inline-flex; align-items: center; min-height: var(--control-min-size); color: var(--color-text-secondary); text-decoration: underline; }
+.extra-link-list a:hover { color: var(--color-text-primary); }
+
+/* Image preview under the panel: up to 320px tall, rounded */
+.admin-preview { max-height: 20rem; margin-top: var(--space-8); border-radius: var(--radius-lg); }
+
 /* Site footer */
 footer {
     position: relative; /* Anchor for positioned children */
@@ -494,8 +632,16 @@ footer .social-icons { display: flex; gap: 5px; align-items: center; flex-wrap: 
     .gallery-item img { max-height: 24rem; }
     /* Hide the hover card, since touch screens have no hover */
     .hover-details { display: none; }
-    /* Login hero: 240px tall */
-    .login-hero { height: 15rem; }
+    /* Login and dashboard hero: 240px tall */
+    .login-hero, .admin-hero { height: 15rem; }
+    /* Editor fields: single column, each label above its field */
+    .admin-fields { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+    /* Editor labels: left-aligned above their field */
+    .admin-fields label, .admin-fields-label { text-align: left; margin-top: var(--space-2); }
+    /* Link rows: label and URL share a line, remove goes underneath */
+    .extra-link { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    /* Manage Work rows: details wrap below the thumbnail, actions underneath */
+    .admin-list li { flex-wrap: wrap; gap: var(--space-3); }
     /* Login panel */
     .login-fields {
         grid-template-columns: minmax(0, 1fr); /* Single column, each label above its input */

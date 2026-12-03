@@ -40,6 +40,9 @@ export function Component() {
                     <p>
                         {published} published{hidden ? `, ${hidden} hidden` : ''}
                     </p>
+                    <Link to="/admin/work" className="admin-button">
+                        manage work
+                    </Link>
                     <ul className="admin-stats">
                         {CATEGORIES.map((category) => (
                             <li key={category}>
