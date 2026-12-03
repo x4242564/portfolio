@@ -1,7 +1,18 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { Link, useLoaderData, useNavigate, type LoaderFunctionArgs } from 'react-router'
 import { Footer, Nav, usePageTitle } from '../../App'
-import { adminLoad, adminRequest, ApiError, CATEGORIES, loginPathForHere, PURPOSES, type WorkInput } from '../../lib/admin'
+import {
+    adminLoad,
+    adminRequest,
+    ApiError,
+    CATEGORIES,
+    IMAGE_TYPES,
+    loginPathForHere,
+    MAX_IMAGE_BYTES,
+    PURPOSES,
+    uploadImage,
+    type WorkInput,
+} from '../../lib/admin'
 import type { ExtraLink, WorkItem } from '../../lib/work'
 import { TagInput } from './TagInput'
 
@@ -15,7 +26,7 @@ const EMPTY: WorkInput = {
     summary: '',
     bodyMd: '',
     tools: [],
-    image: { src: '/assets/', alt: '' },
+    image: { src: '', alt: '' },
     links: {},
     extraLinks: [],
     sortOrder: 0,
@@ -46,6 +57,7 @@ export function Component() {
     const [slugEdited, setSlugEdited] = useState(Boolean(item))
     const [error, setError] = useState('')
     const [pending, setPending] = useState(false)
+    const [uploading, setUploading] = useState(false)
     usePageTitle(`${item ? 'edit' : 'new'} piece — Amari Booth`)
 
     function set<K extends keyof WorkInput>(key: K, value: WorkInput[K]) {
@@ -71,8 +83,28 @@ export function Component() {
         }
     }
 
-    // Only preview paths the server would accept
-    const showPreview = /^\/(assets|media)\/.+\.[a-z]+$/i.test(form.image.src)
+    // Uploads the chosen file straight away and points the piece at it. The piece itself
+    // isn't changed on the server until the form is saved
+    async function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
+        const file = event.target.files?.[0]
+        // Clear the picker so choosing the same file again still fires a change
+        event.target.value = ''
+        if (!file) return
+        setError('')
+        if (!IMAGE_TYPES.includes(file.type)) return setError('Images must be PNG, JPEG, WebP or GIF')
+        if (file.size > MAX_IMAGE_BYTES) return setError('Images must be 15 MB or smaller')
+
+        setUploading(true)
+        try {
+            const src = await uploadImage(file)
+            setForm((current) => ({ ...current, image: { ...current.image, src } }))
+        } catch (err) {
+            if (err instanceof ApiError && err.status === 401) return navigate(loginPathForHere())
+            setError(err instanceof Error ? err.message : 'Upload failed, try again')
+        } finally {
+            setUploading(false)
+        }
+    }
 
     return (
         <>
@@ -145,14 +177,23 @@ export function Component() {
                         <label htmlFor="work-tools">tools</label>
                         <TagInput id="work-tools" tags={form.tools} placeholder="React" onChange={(tools) => set('tools', tools)} />
 
-                        <label htmlFor="work-image">image path</label>
-                        <input
-                            id="work-image"
-                            value={form.image.src}
-                            required
-                            placeholder="/assets/designs/flyer.png"
-                            onChange={(event) => set('image', { ...form.image, src: event.target.value })}
-                        />
+                        <label htmlFor="work-image">image</label>
+                        <div className="image-upload">
+                            {form.image.src && <img src={form.image.src} alt="" />}
+                            {/* The real file input is visually hidden; the label styled as a button opens it */}
+                            <input
+                                id="work-image"
+                                className="sr-only"
+                                type="file"
+                                accept={IMAGE_TYPES.join(',')}
+                                disabled={uploading}
+                                onChange={handleImageChange}
+                            />
+                            <label htmlFor="work-image" className="image-upload-button" aria-disabled={uploading}>
+                                {uploading ? 'uploading…' : form.image.src ? 'replace image' : 'upload image'}
+                            </label>
+                            <p>{form.image.src ? form.image.src : 'PNG, JPEG, WebP or GIF, up to 15 MB'}</p>
+                        </div>
 
                         <label htmlFor="work-alt">image description</label>
                         <input
@@ -192,14 +233,12 @@ export function Component() {
                         />
                     </div>
 
-                    {showPreview && <img className="admin-preview" src={form.image.src} alt={form.image.alt} />}
-
                     {error && (
                         <p className="admin-error" role="alert">
                             {error}
                         </p>
                     )}
-                    <button type="submit" className="admin-button" disabled={pending}>
+                    <button type="submit" className="admin-button" disabled={pending || uploading || !form.image.src}>
                         {pending ? 'saving…' : item ? 'save changes' : 'create piece'}
                     </button>
                 </form>

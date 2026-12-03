@@ -536,8 +536,30 @@ h2 { font-size: var(--text-title-lg); line-height: var(--leading-tight); }
 .extra-link-list a { display: inline-flex; align-items: center; min-height: var(--control-min-size); color: var(--color-text-secondary); text-decoration: underline; }
 .extra-link-list a:hover { color: var(--color-text-primary); }
 
-/* Image preview under the panel: up to 320px tall, rounded */
-.admin-preview { max-height: 20rem; margin-top: var(--space-8); border-radius: var(--radius-lg); }
+/* Image field: preview, upload button and the current path, stacked */
+.image-upload { display: flex; flex-direction: column; align-items: start; gap: var(--space-2); min-width: 0; }
+/* Preview: up to 240px tall, rounded */
+.image-upload img { max-height: 15rem; max-width: 100%; border-radius: var(--radius-md); }
+/* The label that opens the file picker, styled as a light pill button */
+.image-upload-button {
+    display: inline-grid; /* Center the text */
+    place-items: center; /* Both ways */
+    min-height: var(--control-min-size); /* 44px tap target */
+    padding-inline: var(--space-6); /* 24px sides */
+    border-radius: var(--radius-pill); /* Pill shape */
+    background: var(--color-bg-input); /* Light fill like the fields */
+    color: var(--color-text-on-input); /* Dark text */
+    font-size: var(--text-body); /* Body text size */
+    cursor: pointer; /* It opens the picker */
+}
+/* Hovering the button darkens it */
+.image-upload-button:hover { background: var(--color-bg-card-hover); color: var(--color-text-primary); }
+/* Keyboard focus on the hidden input shows the ring on the button instead */
+.image-upload input:focus-visible + .image-upload-button { outline: var(--border-emphasis) solid var(--color-focus); outline-offset: var(--space-1); }
+/* While uploading: grey text, busy cursor */
+.image-upload-button[aria-disabled='true'] { color: var(--color-text-disabled); cursor: progress; }
+/* Current path or the format hint: small soft grey text that wraps long paths */
+.image-upload p { color: var(--color-text-secondary); font-size: var(--text-body); overflow-wrap: anywhere; }
 
 /* Site footer */
 footer {
