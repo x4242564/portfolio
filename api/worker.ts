@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import auth from './routes/auth.ts'
+import work from './routes/work.ts'
 import { checkOrigin } from './middleware/origin.ts'
 import { loadSession } from './middleware/session.ts'
 import { requireUser } from './middleware/require-user.ts'
@@ -19,5 +20,6 @@ app.use('/api/*', loadSession)
 app.use('/api/admin/*', requireUser)
 
 app.route('/api/auth', auth)
+app.route('/api/work', work)
 
 export default app
