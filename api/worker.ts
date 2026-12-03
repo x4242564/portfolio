@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import admin from './routes/admin.ts'
 import auth from './routes/auth.ts'
+import media from './routes/media.ts'
 import work from './routes/work.ts'
 import { checkOrigin } from './middleware/origin.ts'
 import { loadSession } from './middleware/session.ts'
@@ -23,5 +24,8 @@ app.use('/api/admin/*', requireUser)
 app.route('/api/auth', auth)
 app.route('/api/work', work)
 app.route('/api/admin', admin)
+
+// Uploaded images. Outside /api, so the API middleware above doesn't run for them
+app.route('/media', media)
 
 export default app

@@ -16,6 +16,17 @@
 			"database_name": "portfolio",
 			"database_id": "f8617bd5-960a-4053-9b22-837181fa19b4"
 		}
+	],
+	// Uploaded work images, served at /media/<key> (DESIGN 5.2)
+	"r2_buckets": [
+		{
+			"binding": "IMAGES",
+			"bucket_name": "portfolio-images"
+		},
+		{
+			"bucket_name": "portfolio-images",
+			"binding": "portfolio_images",
+			"remote": true
+		}
 	]
-	//"r2_buckets": [{ "binding": "IMAGES", "bucket_name": "portfolio-images" }]
 }

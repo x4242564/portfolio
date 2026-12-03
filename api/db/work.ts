@@ -185,8 +185,15 @@ export async function updateWork(db: D1Database, id: number, input: WorkInput): 
     }
 }
 
-// Deletes a piece. Returns false when no piece had that id
-export async function deleteWork(db: D1Database, id: number): Promise<boolean> {
-    const result = await db.prepare('DELETE FROM work_item WHERE id = ?').bind(id).run()
-    return result.meta.changes > 0
+// Deletes a piece and returns what it was, or null when no piece had that id. The caller
+// uses the returned image src to clean up an uploaded image
+export async function deleteWork(db: D1Database, id: number): Promise<WorkItem | null> {
+    const row = await db.prepare(`DELETE FROM work_item WHERE id = ? RETURNING ${COLUMNS}`).bind(id).first<WorkRow>()
+    return row ? toWorkItem(row) : null
+}
+
+// Whether any piece still uses this image, so a shared upload is never deleted from under it
+export async function isImageInUse(db: D1Database, src: string): Promise<boolean> {
+    const row = await db.prepare('SELECT 1 FROM work_item WHERE image_src = ? LIMIT 1').bind(src).first()
+    return row !== null
 }

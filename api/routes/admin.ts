@@ -4,10 +4,12 @@ import {
     createWork,
     deleteWork,
     findWorkById,
+    isImageInUse,
     listAllWork,
     SlugTakenError,
     updateWork,
 } from '../db/work.ts'
+import { MAX_IMAGE_BYTES, mediaKey, newImageKey, sniffImageType } from '../services/images.ts'
 import { parseWorkInput } from '../services/work-input.ts'
 import type { AppEnv } from '../types.ts'
 
@@ -43,6 +45,34 @@ function parseId(value: string): number | null {
 async function readBody(c: Context<AppEnv>) {
     return c.req.json<unknown>().catch(() => null)
 }
+
+// Deletes an uploaded image from R2 once no piece uses it. Repo images (/assets/...) are left alone
+async function releaseImage(c: Context<AppEnv>, src: string) {
+    const key = mediaKey(src)
+    if (key && !(await isImageInUse(c.env.DB, src))) await c.env.IMAGES.delete(key)
+}
+
+// POST /api/admin/uploads: multipart/form-data with an "image" file. Stores it in R2 and
+// returns { src: '/media/<key>' } for the editor to save on the piece
+admin.post('/uploads', async (c) => {
+    const form = await c.req.formData().catch(() => null)
+    const file = form?.get('image')
+    if (!(file instanceof File)) return badRequest(c, 'Choose an image to upload')
+    if (file.size === 0) return badRequest(c, 'That file is empty')
+    if (file.size > MAX_IMAGE_BYTES) {
+        return c.json({ error: { code: 'too_large', message: 'Images must be 15 MB or smaller' } }, 413)
+    }
+
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    const type = sniffImageType(bytes)
+    if (!type) {
+        return c.json({ error: { code: 'unsupported_image', message: 'Images must be PNG, JPEG, WebP or GIF' } }, 415)
+    }
+
+    const key = newImageKey(file.name, type.ext)
+    await c.env.IMAGES.put(key, bytes, { httpMetadata: { contentType: type.contentType } })
+    return c.json({ src: `/media/${key}` }, 201)
+})
 
 // GET /api/admin/summary: the numbers on the dashboard
 admin.get('/summary', async (c) => {
@@ -80,8 +110,12 @@ admin.patch('/work/:id', async (c) => {
     const parsed = parseWorkInput(await readBody(c))
     if (!parsed.ok) return badRequest(c, parsed.message)
     try {
+        const before = await findWorkById(c.env.DB, id)
         const item = await updateWork(c.env.DB, id, parsed.value)
-        return item ? c.json({ item }) : notFound(c)
+        if (!item) return notFound(c)
+        // A replaced upload is no longer shown anywhere, so free it
+        if (before && before.image.src !== item.image.src) await releaseImage(c, before.image.src)
+        return c.json({ item })
     } catch (error) {
         if (error instanceof SlugTakenError) return slugTaken(c)
         throw error
@@ -91,7 +125,10 @@ admin.patch('/work/:id', async (c) => {
 // DELETE /api/admin/work/:id: delete (the D in CRUD)
 admin.delete('/work/:id', async (c) => {
     const id = parseId(c.req.param('id'))
-    if (!id || !(await deleteWork(c.env.DB, id))) return notFound(c)
+    const deleted = id ? await deleteWork(c.env.DB, id) : null
+    if (!deleted) return notFound(c)
+    // Delete removes the piece's uploaded image too (DESIGN 8.1)
+    await releaseImage(c, deleted.image.src)
     return c.body(null, 204)
 })
 
