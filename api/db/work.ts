@@ -78,3 +78,19 @@ export async function findPublishedWork(db: D1Database, slug: string): Promise<W
         .first<WorkRow>()
     return row ? toWorkItem(row) : null
 }
+
+// How many pieces each category has, split into published and hidden (for the admin dashboard)
+export type WorkCounts = Record<Category, { published: number; hidden: number }>
+
+export async function countWorkByCategory(db: D1Database): Promise<WorkCounts> {
+    const { results } = await db
+        .prepare('SELECT category, published, COUNT(*) AS n FROM work_item GROUP BY category, published')
+        .all<{ category: Category; published: number; n: number }>()
+
+    // Start every category at zero so the dashboard can show empty ones too
+    const counts = Object.fromEntries(CATEGORIES.map((category) => [category, { published: 0, hidden: 0 }])) as WorkCounts
+    for (const row of results) {
+        counts[row.category][row.published === 1 ? 'published' : 'hidden'] = row.n
+    }
+    return counts
+}
