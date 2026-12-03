@@ -1,5 +1,6 @@
 import { createBrowserRouter, redirect } from 'react-router'
 import App, { Home, Login, WorkError, WorkPage, workLoader } from './App'
+import { requireUserLoader } from './lib/auth'
 
 // Links from before React Router used hashes (/#design). Rewrite them to the real
 // URL before the router reads the address bar. #contact is left alone: it's the footer anchor
@@ -23,6 +24,13 @@ export const router = createBrowserRouter([
             { path: 'work', loader: () => redirect('/work/programming') },
             { path: 'work/:category', loader: workLoader, Component: WorkPage, ErrorBoundary: WorkError },
             { path: 'login', Component: Login },
+            // Logged-in pages (R5). The parent loader redirects logged-out visitors to /login?next=...
+            // Admin code is lazy-loaded, so visitors never download it
+            {
+                path: 'admin',
+                loader: requireUserLoader,
+                children: [{ index: true, lazy: () => import('./pages/admin/Dashboard') }],
+            },
             { path: '*', loader: () => redirect('/') },
         ],
     },

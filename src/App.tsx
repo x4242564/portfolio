@@ -1,6 +1,7 @@
 import { useEffect, useState, type PointerEvent, type SubmitEvent } from 'react'
 import {
     Link,
+    Navigate,
     Outlet,
     redirect,
     ScrollRestoration,
@@ -18,7 +19,7 @@ const CATEGORIES = ['programming', 'design', 'illustration'] as const
 type WorkView = (typeof CATEGORIES)[number]
 
 // Sets the browser tab title while a page is showing
-function usePageTitle(title: string) {
+export function usePageTitle(title: string) {
     useEffect(() => {
         document.title = title
     }, [title])
@@ -42,7 +43,7 @@ const work = {
     },
 }
 
-function Nav() {
+export function Nav() {
     const navigate = useNavigate()
     return (
         <nav className="top-nav" aria-label="Main navigation">
@@ -53,7 +54,7 @@ function Nav() {
     )
 }
 
-function Footer() {
+export function Footer() {
     const { user, logout } = useAuth()
     const navigate = useNavigate()
     return (
@@ -76,7 +77,7 @@ function Footer() {
                     <p>© 2026 Amari Booth. All rights reserved. Designed and built by me in Atlanta, GA.</p>
                     {user ? (
                         <div className="footer-account">
-                            <p>hi, {user.name}</p>
+                            <Link to="/admin">hi, {user.name}</Link>
                             <button
                                 onClick={async () => {
                                     await logout()
@@ -248,20 +249,23 @@ export function WorkError() {
     )
 }
 
-// Where to go after logging in: ?next= if it's a path on this site, otherwise home.
+// Where to go after logging in: ?next= if it's a path on this site, otherwise the dashboard.
 // Requiring one leading slash (not two) stops ?next=//evil.example sending people off-site
 function afterLoginPath(next: string | null) {
-    return next?.startsWith('/') && !next.startsWith('//') ? next : '/'
+    return next?.startsWith('/') && !next.startsWith('//') ? next : '/admin'
 }
 
 // /login, and /login?next=/some/page when a logged-in page sent the visitor here
 export function Login() {
-    const { login } = useAuth()
+    const { user, loading, login } = useAuth()
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
     const [error, setError] = useState('')
     const [pending, setPending] = useState(false)
     usePageTitle('log in — Amari Booth')
+
+    // Already logged in: skip the form and go where the visitor was headed (DESIGN 9.1)
+    if (!loading && user) return <Navigate to={afterLoginPath(searchParams.get('next'))} replace />
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault()

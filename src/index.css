@@ -51,6 +51,9 @@
 .project-card h3,
 .login-hero,
 .login-form,
+.admin-hero,
+.admin-section h2,
+.admin-stats,
 footer {
     font-family: var(--font-display); /* Display face for headings and UI */
 }
@@ -302,8 +305,8 @@ h2 { font-size: var(--text-title-lg); line-height: var(--leading-tight); }
 /* 12px between the title and description */
 .hover-details p { margin-top: var(--space-3); }
 
-/* Login page hero */
-.login-hero {
+/* Login and dashboard hero */
+.login-hero, .admin-hero {
     position: relative; /* Anchor for the background pseudo-element */
     display: grid; /* Grid so the title can be centered */
     place-items: center; /* Center the title both ways */
@@ -313,15 +316,15 @@ h2 { font-size: var(--text-title-lg); line-height: var(--leading-tight); }
     text-align: center; /* Center the title text */
 }
 /* Spiral background layer, separate so it can be rotated without rotating the title */
-.login-hero::before {
+.login-hero::before, .admin-hero::before {
     content: ''; /* Required for the pseudo-element to render */
     position: absolute; /* Taken out of flow */
     inset: 0; /* Cover the whole hero */
     background: url('/assets/spirals2.svg') center / cover no-repeat; /* Spiral art scaled to fill */
     transform: rotate(180deg); /* Turn the art upside down */
 }
-/* Login title: positioned so it stacks above the background, large title size, tight line height */
-.login-hero h1 { position: relative; font-size: var(--text-title-lg); line-height: var(--leading-tight); }
+/* Hero title: positioned so it stacks above the background, large title size, tight line height */
+.login-hero h1, .admin-hero h1 { position: relative; font-size: var(--text-title-lg); line-height: var(--leading-tight); }
 /* Login body: 48px above, page gutter on the sides */
 .login-main { padding: var(--space-12) var(--page-gutter) 0; }
 /* Login form: centered column with 48px between the fields panel, button and error */
@@ -366,6 +369,38 @@ h2 { font-size: var(--text-title-lg); line-height: var(--leading-tight); }
 /* Login error message: soft grey, body size, centered */
 .login-error { color: var(--color-text-secondary); font-size: var(--text-body); text-align: center; }
 
+/* Dashboard body: 48px above, page gutter on the sides */
+.admin-main { padding: var(--space-12) var(--page-gutter) 0; }
+/* Dashboard section: centered, capped at the content width */
+.admin-section { width: min(100%, var(--content-max)); margin-inline: auto; text-align: center; }
+/* Section title: medium title size */
+.admin-section h2 { font-size: var(--text-title-md); line-height: var(--leading-tight); }
+/* Section summary line: large body text in soft grey, 16px below the title */
+.admin-section > p { margin-top: var(--space-4); font-size: var(--text-body-lg); color: var(--color-text-secondary); }
+/* Category cards: a row that wraps, 48px apart, 48px below the summary */
+.admin-stats { display: flex; flex-wrap: wrap; gap: var(--space-12); margin-top: var(--space-12); }
+/* Each card takes an equal share of the row, at least 192px wide */
+.admin-stats li { flex: 1 1 12rem; }
+/* Card: the whole card is the link, number above label, on a dark rounded surface */
+.admin-stats a {
+    display: flex; /* Stack the number, label and hidden count */
+    flex-direction: column; /* Vertically */
+    align-items: center; /* Centered */
+    gap: var(--space-2); /* 8px between lines */
+    padding: var(--space-8); /* 32px inside */
+    border-radius: var(--radius-xl); /* Showcase-card corners */
+    background: var(--color-bg-card); /* Dark fill */
+    transition: var(--duration-normal) var(--ease-standard); /* Smooth hover */
+}
+/* Hovering a card lightens it and lifts it 4px, like the showcase cards */
+.admin-stats a:hover { background: var(--color-bg-card-hover); transform: translateY(-4px); }
+/* Published count: large title size */
+.admin-stats strong { font-size: var(--text-title-lg); font-weight: inherit; line-height: var(--leading-tight); }
+/* Category name: UI label size */
+.admin-stats span { font-size: var(--text-display-ui); }
+/* Hidden count: soft grey metadata in the body font */
+.admin-stats small { font-family: var(--font-body); font-size: var(--text-body); color: var(--color-text-secondary); }
+
 /* Site footer */
 footer {
     position: relative; /* Anchor for positioned children */
@@ -402,8 +437,6 @@ footer a, footer .footer-account button { min-height: var(--control-min-size); c
 footer a:hover, footer .footer-account button:hover { color: var(--color-text-primary); }
 /* Signed-in block: greeting stacked above log out, right-aligned */
 footer .footer-account { display: flex; flex-direction: column; align-items: end; }
-/* Greeting: plain secondary text, not a control */
-footer .footer-account span { color: var(--color-text-secondary); }
 /* Footer icons: 32px square with 8px above */
 footer img { width: 2rem; height: 2rem; margin-top: var(--space-2); }
 /* Social icons row: 5px apart, vertically centered, wraps if crowded */

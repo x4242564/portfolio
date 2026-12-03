@@ -60,8 +60,9 @@ Content is fluid up to `--content-max` (1440px); prose is limited to `--content-
 - **Work tabs:** three flexible organic surfaces; active text is white, inactive text is muted.
 - **Project card:** artwork and details in two columns; image uses the heavy charcoal frame. Stack on mobile.
 - **Gallery:** responsive wrapping flex layout that preserves original artwork aspect ratios.
-- **Footer/contact:** organic background artwork, direct email link, social icon, and a right-aligned credit block spanning the last two columns: the monogram mark (an always-white copy of the favicon), the copyright line in secondary text, and a log in link. While logged in, the log in link is replaced in the same spot by a "hi, *name*" greeting (plain secondary text, not a control) on its own line above a "log out" button styled like the footer links.
+- **Footer/contact:** organic background artwork, direct email link, social icon, and a right-aligned credit block spanning the last two columns: the monogram mark (an always-white copy of the favicon), the copyright line in secondary text, and a log in link. While logged in, the log in link is replaced in the same spot by a "hi, *name*" greeting, styled like the footer links and linking to the dashboard, on its own line above a "log out" button styled like the footer links.
 - **Login form:** labels and inputs in a two-column grid on a swirl-textured panel, with a pill submit button below. Stacks to one column on mobile. Errors appear as secondary-color text between the panel and the button; while a request is pending the button reads "logging in…" in the disabled text color.
+- **Dashboard:** the login hero (spiral background, large title) greeting "welcome back, *name*", then a centered "your work" section: a one-line summary in secondary text and a wrapping row of category cards. Each card is a link on a dark `radius-xl` surface with the published count at title size, the category label, and a secondary-text hidden count when there is one; hover lifts it like the showcase cards.
 
 ## Usage rule
 

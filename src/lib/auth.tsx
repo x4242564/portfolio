@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { redirect, type LoaderFunctionArgs } from 'react-router'
 
 // What /api/auth/me and /api/auth/login send back about a user
 export type User = { name: string; email: string }
@@ -56,3 +57,17 @@ export function useAuth(): Auth {
     return auth
 }
 
+// Sends a logged-out visitor to /login?next=<the page they wanted>, so logging in returns them there
+export function loginRedirect(request: Request) {
+    const { pathname, search } = new URL(request.url)
+    return redirect(`/login?next=${encodeURIComponent(pathname + search)}`)
+}
+
+// Route loader for every /admin page (R5). The router runs it before the page renders,
+// so logged-out visitors never see the page. The API checks again on its own: this only hides the page
+export async function requireUserLoader({ request }: LoaderFunctionArgs) {
+    const response = await fetch('/api/auth/me')
+    const data = (await response.json()) as { user: User | null }
+    if (!data.user) throw loginRedirect(request)
+    return data.user
+}
