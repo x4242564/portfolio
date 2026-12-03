@@ -6,6 +6,7 @@ import work from './routes/work.ts'
 import { checkOrigin } from './middleware/origin.ts'
 import { loadSession } from './middleware/session.ts'
 import { requireUser } from './middleware/require-user.ts'
+import { runDailyCleanup } from './services/cleanup.ts'
 import type { AppEnv } from './types.ts'
 
 const app = new Hono<AppEnv>()
@@ -28,4 +29,11 @@ app.route('/api/admin', admin)
 // Uploaded images. Outside /api, so the API middleware above doesn't run for them
 app.route('/media', media)
 
-export default app
+// fetch serves every request; scheduled runs on the Cron Trigger in wrangler.jsonc
+export default {
+    fetch: app.fetch,
+    async scheduled(_controller, env, ctx) {
+        // waitUntil keeps the Worker alive until the cleanup finishes
+        ctx.waitUntil(runDailyCleanup(env))
+    },
+} satisfies ExportedHandler<Env>

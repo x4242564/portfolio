@@ -18,6 +18,10 @@
         }
     ],
     // Uploaded work images, served at /media/<key> (DESIGN 5.2)
+    // Daily at 09:00 UTC: delete unused uploads and expired sessions (api/services/cleanup.ts)
+    "triggers": {
+        "crons": ["0 9 * * *"]
+    },
     "r2_buckets": [
         {
             "binding": "IMAGES",

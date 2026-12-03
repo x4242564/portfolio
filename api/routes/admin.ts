@@ -9,6 +9,7 @@ import {
     SlugTakenError,
     updateWork,
 } from '../db/work.ts'
+import { deleteUnusedUploads } from '../services/cleanup.ts'
 import { MAX_IMAGE_BYTES, mediaKey, newImageKey, sniffImageType } from '../services/images.ts'
 import { parseWorkInput } from '../services/work-input.ts'
 import type { AppEnv } from '../types.ts'
@@ -72,6 +73,21 @@ admin.post('/uploads', async (c) => {
     const key = newImageKey(file.name, type.ext)
     await c.env.IMAGES.put(key, bytes, { httpMetadata: { contentType: type.contentType } })
     return c.json({ src: `/media/${key}` }, 201)
+})
+
+// DELETE /api/admin/uploads with { src }: the editor dropping an upload it replaced before saving.
+// Only deletes /media/ images that no piece uses, so it can't remove anything still shown
+admin.delete('/uploads', async (c) => {
+    const body = await readBody(c)
+    const src = typeof body === 'object' && body !== null ? (body as { src?: unknown }).src : undefined
+    if (typeof src !== 'string' || !mediaKey(src)) return badRequest(c, 'src must be a /media/ path')
+    await releaseImage(c, src)
+    return c.body(null, 204)
+})
+
+// POST /api/admin/cleanup: runs the daily unused-upload cleanup now (the dashboard button)
+admin.post('/cleanup', async (c) => {
+    return c.json(await deleteUnusedUploads(c.env))
 })
 
 // GET /api/admin/summary: the numbers on the dashboard

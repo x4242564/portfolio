@@ -192,6 +192,14 @@ export async function deleteWork(db: D1Database, id: number): Promise<WorkItem |
     return row ? toWorkItem(row) : null
 }
 
+// Every /media/... image a piece uses, so cleanup can tell which uploads are unused
+export async function listUploadedImageSrcs(db: D1Database): Promise<string[]> {
+    const { results } = await db
+        .prepare("SELECT DISTINCT image_src FROM work_item WHERE image_src LIKE '/media/%'")
+        .all<{ image_src: string }>()
+    return results.map((row) => row.image_src)
+}
+
 // Whether any piece still uses this image, so a shared upload is never deleted from under it
 export async function isImageInUse(db: D1Database, src: string): Promise<boolean> {
     const row = await db.prepare('SELECT 1 FROM work_item WHERE image_src = ? LIMIT 1').bind(src).first()
