@@ -1,0 +1,200 @@
+[
+    {
+        "slug": "avision",
+        "title": "AVision — Hacklanta '26, Social Good",
+        "category": "programming",
+        "purpose": "competition",
+        "created_on": null,
+        "summary": "AVision lets anyone in Atlanta photograph an accessibility problem and post it as a public ticket. AI drafts the report and routes it to the right owner, while privacy protections blur faces, remove license plates, and strip location data. Community votes track each issue on a live map until it is resolved.",
+        "tools": [
+            "React 19",
+            "Vite",
+            "Tailwind",
+            "Leaflet",
+            "FastAPI",
+            "Supabase",
+            "Claude",
+            "Auth0"
+        ],
+        "image_src": "/assets/program-thumbnails/avision-program.png",
+        "image_alt": "AVision — Hacklanta '26, Social Good interface",
+        "links": {
+            "website": "https://atlantamamdani.photo/",
+            "devpost": "https://devpost.com/software/avision"
+        },
+        "sort_order": 0,
+        "published": true
+    },
+    {
+        "slug": "diy-calculator",
+        "title": "DIY Calculator",
+        "category": "programming",
+        "purpose": "personal",
+        "created_on": null,
+        "summary": "A desktop calculator built on a math interpreter written from scratch in Python, without eval. A lexer, recursive-descent parser, and interpreter handle PEMDAS, parentheses, unary operators, saved answers, and a color-coded live execution log.",
+        "tools": [
+            "Python",
+            "CustomTkinter",
+            "unittest",
+            "GitHub Actions"
+        ],
+        "image_src": "/assets/program-thumbnails/calculator-program.png",
+        "image_alt": "DIY Calculator interface",
+        "links": {
+            "github": "https://github.com/x4242564/DIY-Calculator"
+        },
+        "sort_order": 1,
+        "published": true
+    },
+    {
+        "slug": "employee-management-system",
+        "title": "Employee Management System",
+        "category": "programming",
+        "purpose": "school",
+        "created_on": null,
+        "summary": "A Java and MySQL console application for managing employee records, payroll, role-based access, salary updates, pay reports, and normalized personnel data. Parameterized JDBC queries and environment-based connection settings keep access secure.",
+        "tools": [
+            "Java",
+            "MySQL",
+            "JDBC"
+        ],
+        "image_src": "/assets/program-thumbnails/ems-program.png",
+        "image_alt": "Employee Management System interface",
+        "links": {
+            "github": "https://github.com/x4242564/Employee-Management-System"
+        },
+        "sort_order": 2,
+        "published": true
+    },
+    {
+        "slug": "colorstack-nvidia",
+        "title": "ColorStack × NVIDIA",
+        "category": "design",
+        "purpose": "commission",
+        "created_on": null,
+        "summary": "Made for ColorStack at Georgia State University",
+        "tools": [
+            "Adobe Photoshop",
+            "Adobe Illustrator"
+        ],
+        "image_src": "/assets/designs/nvidia-flyer.png",
+        "image_alt": "ColorStack NVIDIA Event Flyer",
+        "links": {},
+        "sort_order": 0,
+        "published": true
+    },
+    {
+        "slug": "tech-league-hackathon",
+        "title": "Tech League Hackathon",
+        "category": "design",
+        "purpose": "commission",
+        "created_on": null,
+        "summary": "Made for ColorStack at Georgia State University",
+        "tools": [
+            "Adobe Photoshop",
+            "Adobe Illustrator"
+        ],
+        "image_src": "/assets/designs/tech-league-hack-flyer.png",
+        "image_alt": "Tech League Champion Round Hackathon Flyer",
+        "links": {},
+        "sort_order": 1,
+        "published": true
+    },
+    {
+        "slug": "colorstack-prizepicks-flyer",
+        "title": "ColorStack PrizePicks Flyer",
+        "category": "design",
+        "purpose": "commission",
+        "created_on": null,
+        "summary": "Made for ColorStack at Georgia State University",
+        "tools": [
+            "Adobe Photoshop",
+            "Adobe Illustrator"
+        ],
+        "image_src": "/assets/designs/prizepicks-flyer.png",
+        "image_alt": "ColorStack PrizePicks event flyer",
+        "links": {},
+        "sort_order": 2,
+        "published": true
+    },
+    {
+        "slug": "42-monogram-iphone-wallpaper",
+        "title": "42 Monogram iPhone Wallpaper",
+        "category": "design",
+        "purpose": "personal",
+        "created_on": null,
+        "summary": "",
+        "tools": [
+            "Adobe Illustrator"
+        ],
+        "image_src": "/assets/designs/42phone-wallpaper.png",
+        "image_alt": "42 monogram",
+        "links": {},
+        "sort_order": 3,
+        "published": true
+    },
+    {
+        "slug": "home-depot-ad-flyer",
+        "title": "Home Depot Ad Flyer",
+        "category": "design",
+        "purpose": "school",
+        "created_on": null,
+        "summary": "Made for Graphic Design course at the Academy for Advanced Studies",
+        "tools": [
+            "Adobe Photoshop"
+        ],
+        "image_src": "/assets/designs/homedepot-flyer.png",
+        "image_alt": "Home Depot garden center advertisement",
+        "links": {},
+        "sort_order": 4,
+        "published": true
+    },
+    {
+        "slug": "crona-and-ragnarok",
+        "title": "Crona and Ragnarok",
+        "category": "illustration",
+        "purpose": "personal",
+        "created_on": null,
+        "summary": "Soul Eater fan art",
+        "tools": [
+            "Krita"
+        ],
+        "image_src": "/assets/illustrations/crona-illustration.png",
+        "image_alt": "Crona character illustration",
+        "links": {},
+        "sort_order": 0,
+        "published": true
+    },
+    {
+        "slug": "vampires",
+        "title": "Vampires",
+        "category": "illustration",
+        "purpose": "personal",
+        "created_on": null,
+        "summary": "",
+        "tools": [
+            "Krita"
+        ],
+        "image_src": "/assets/illustrations/vampires-illustration.png",
+        "image_alt": "Vampire illustration",
+        "links": {},
+        "sort_order": 1,
+        "published": true
+    },
+    {
+        "slug": "cell",
+        "title": "Cell",
+        "category": "illustration",
+        "purpose": "personal",
+        "created_on": null,
+        "summary": "Dragon Ball fan art",
+        "tools": [
+            "Krita"
+        ],
+        "image_src": "/assets/illustrations/cell-illustration.png",
+        "image_alt": "Cell character illustration",
+        "links": {},
+        "sort_order": 2,
+        "published": true
+    }
+]

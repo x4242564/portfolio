@@ -13,6 +13,8 @@
         "format": "oxfmt",
         "db:migrate:local": "wrangler d1 migrations apply portfolio --local",
         "db:migrate:remote": "wrangler d1 migrations apply portfolio --remote",
+        "db:seed:local": "node ./scripts/seed.ts",
+        "db:seed:remote": "node ./scripts/seed.ts --remote",
         "user:create": "node ./scripts/create-user.ts"
     },
     "dependencies": {
