@@ -1,13 +1,17 @@
 import { useEffect, useState, type PointerEvent, type SubmitEvent } from 'react'
-import { Link, Navigate, Outlet, ScrollRestoration, useNavigate, useParams, useSearchParams } from 'react-router'
 import {
-    designWork,
-    illustrationWork,
-    programmingWork,
-    type VisualWorkItem,
-    type WorkLinks,
-} from './data/work'
+    Link,
+    Outlet,
+    redirect,
+    ScrollRestoration,
+    useLoaderData,
+    useNavigate,
+    useParams,
+    useSearchParams,
+    type LoaderFunctionArgs,
+} from 'react-router'
 import { useAuth } from './lib/auth'
+import { fetchWork, type WorkItem, type WorkLinks } from './lib/work'
 
 const A = '/assets/'
 const CATEGORIES = ['programming', 'design', 'illustration'] as const
@@ -126,17 +130,17 @@ function LinkIcons({ links, className = '' }: { links: WorkLinks; className?: st
     )
 }
 
-function Programming() {
+function Programming({ items }: { items: WorkItem[] }) {
     return (
         <div className="project-list">
-            {programmingWork.map((project, index) => (
-                <article className="project-card" key={project.title}>
+            {items.map((project, index) => (
+                <article className="project-card" key={project.slug}>
                     <div className="project-image">
-                        <img src={`${A}${project.image}`} alt={`${project.title} interface`} />
+                        <img src={project.image.src} alt={project.image.alt} />
                     </div>
                     <div>
                         <h3>{project.title}</h3>
-                        <p>{project.description}</p>
+                        <p>{project.summary}</p>
                         <p>{project.tools.join(' · ')}</p>
                         <LinkIcons links={project.links} className={index === 0 ? 'flex' : ''} />
                     </div>
@@ -149,7 +153,7 @@ function Programming() {
 // Hover details are turned off for now; set to true to bring them back
 const SHOW_HOVER_DETAILS = false
 
-function HoverDetails({ item, x, y, alignLeft, alignAbove }: { item: VisualWorkItem; x: number; y: number; alignLeft: boolean; alignAbove: boolean }) {
+function HoverDetails({ item, x, y, alignLeft, alignAbove }: { item: WorkItem; x: number; y: number; alignLeft: boolean; alignAbove: boolean }) {
     return (
         <aside
             className={`hover-details${alignLeft ? ' align-left' : ''}${alignAbove ? ' align-above' : ''}`}
@@ -157,17 +161,15 @@ function HoverDetails({ item, x, y, alignLeft, alignAbove }: { item: VisualWorkI
             aria-hidden="true"
         >
             <h3>{item.title}</h3>
-            <p>{item.description}</p>
+            <p>{item.summary}</p>
             <p>{item.tools.join(' · ')}</p>
         </aside>
     )
 }
 
-function Gallery({ type }: { type: 'design' | 'illustration' }) {
-    const items = type === 'design' ? designWork : illustrationWork
-
-    const [hover, setHover] = useState<{ item: VisualWorkItem; x: number; y: number; alignLeft: boolean; alignAbove: boolean } | null>(null)
-    const showDetails = (item: VisualWorkItem, event: PointerEvent<HTMLElement>) => {
+function Gallery({ type, items }: { type: 'design' | 'illustration'; items: WorkItem[] }) {
+    const [hover, setHover] = useState<{ item: WorkItem; x: number; y: number; alignLeft: boolean; alignAbove: boolean } | null>(null)
+    const showDetails = (item: WorkItem, event: PointerEvent<HTMLElement>) => {
         if (!SHOW_HOVER_DETAILS || event.pointerType === 'touch') return
         setHover({
             item,
@@ -186,9 +188,9 @@ function Gallery({ type }: { type: 'design' | 'illustration' }) {
                     onPointerEnter={(event) => showDetails(item, event)}
                     onPointerMove={(event) => showDetails(item, event)}
                     onPointerLeave={() => setHover(null)}
-                    key={item.image}
+                    key={item.slug}
                 >
-                    <img src={`${A}${item.image}`} alt={item.alt} />
+                    <img src={item.image.src} alt={item.image.alt} />
                 </div>
             ))}
             {hover && <HoverDetails {...hover} />}
@@ -196,12 +198,20 @@ function Gallery({ type }: { type: 'design' | 'illustration' }) {
     )
 }
 
-// /work/:category. An unknown category falls back to programming
+function isWorkView(value: string | undefined): value is WorkView {
+    return CATEGORIES.some((item) => item === value)
+}
+
+// Loads /work/:category from the API before the page renders. An unknown category falls back to programming
+export async function workLoader({ params }: LoaderFunctionArgs) {
+    if (!isWorkView(params.category)) return redirect('/work/programming')
+    return { active: params.category, items: await fetchWork(params.category) }
+}
+
+// /work/:category
 export function WorkPage() {
-    const { category } = useParams()
-    const active = CATEGORIES.find((item) => item === category)
-    usePageTitle(`${active ? work[active].title : 'my work'} — Amari Booth`)
-    if (!active) return <Navigate to="/work/programming" replace />
+    const { active, items } = useLoaderData() as { active: WorkView; items: WorkItem[] }
+    usePageTitle(`${work[active].title} — Amari Booth`)
 
     return (
         <>
@@ -211,7 +221,27 @@ export function WorkPage() {
                     <h2>{work[active].title}</h2>
                     <p>{work[active].intro}</p>
                 </section>
-                {active === 'programming' ? <Programming /> : <Gallery type={active} />}
+                {active === 'programming' ? <Programming items={items} /> : <Gallery type={active} items={items} />}
+            </main>
+            <Footer />
+        </>
+    )
+}
+
+// Shown in place of WorkPage when workLoader throws, e.g. the API is down
+export function WorkError() {
+    const { category } = useParams()
+    const active = isWorkView(category) ? category : 'programming'
+    usePageTitle(`${work[active].title} — Amari Booth`)
+
+    return (
+        <>
+            <WorkHero active={active} />
+            <main className="work-main">
+                <section className="work-intro">
+                    <h2>{work[active].title}</h2>
+                    <p role="alert">Couldn't load this work right now. Refresh to try again.</p>
+                </section>
             </main>
             <Footer />
         </>

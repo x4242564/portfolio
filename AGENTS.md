@@ -12,7 +12,8 @@ Toolchain versions are pinned in `.mise.toml` (Node 22, pnpm 10).
 - `pnpm preview`: serve the production build locally
 - `pnpm typecheck`: run TypeScript without emitting, once per project (app, worker, scripts, tests)
 - `pnpm test`: run the Vitest suite once inside the Workers runtime; `pnpm test:watch` reruns on save
-- `pnpm db:migrate:local`: apply `migrations/` to the local D1
+- `pnpm db:migrate:local`: apply `migrations/` to the local D1 (`pnpm db:migrate:remote` for production)
+- `pnpm db:seed:local`: upsert `seed/work.json` into the local D1's `work_item` table; safe to rerun (`pnpm db:seed:remote` for production)
 - `pnpm user:create`: create a login account (prompts for name, email and password); add `--remote` for production
 - `pnpm format`: format with oxfmt, configured in `.oxfmtrc.json` (4-space indents, single quotes, no semicolons, 140-column lines; generated files and `migrations/` are ignored). The repo hasn't been run through it yet, so a repo-wide run also rewraps lines and changes quotes and semicolons in a few files. Format only the files you're changing, e.g. `pnpm format src/App.tsx`
 
@@ -23,8 +24,9 @@ Use pnpm, not npm: npm can't install this project's dependencies.
 - `index.html` - Vite HTML shell: page metadata, favicon, and the `#root` element that loads `src/main.tsx`
 - `src/main.tsx` - React entrypoint; imports `src/index.css` and mounts the router inside `AuthProvider` into `#root`
 - `src/router.tsx` - React Router (data mode) route table: `/`, `/work/:category`, `/login`; also rewrites old `/#design`-style hash links to real URLs
-- `src/App.tsx` - The root layout (`App`, with `<Outlet />` and scroll restoration) and the page components (`Home`, `WorkPage`, `Login`)
-- `src/data/work.ts` - Portfolio content (programming, design, and illustration work)
+- `src/App.tsx` - The root layout (`App`, with `<Outlet />` and scroll restoration), the page components (`Home`, `WorkPage`, `Login`) and `workLoader`, which fetches a category's work before the page renders
+- `src/lib/work.ts` - `WorkItem` type and `fetchWork()` for `GET /api/work`. Mirrors `WorkItem` in `api/db/work.ts`; change both together
+- `seed/work.json` - Portfolio content (programming, design, and illustration work), seeded into D1. The database is the source of truth; edit this file and reseed to change content
 - `src/index.css` - Global CSS entrypoint: imports the design tokens and Tailwind, then the site styles
 - `src/design-system.css` - Design tokens (color, type, spacing, shape, motion) as CSS custom properties
 - `public/assets/` - Images referenced by the site as `/assets/<file>`
@@ -33,12 +35,12 @@ Use pnpm, not npm: npm can't install this project's dependencies.
 - `src/lib/auth.tsx` - `AuthProvider` and `useAuth()`: loads `/api/auth/me` once and exposes `user`, `login` and `logout`
 - `api/worker.ts` - Worker entry: the Hono app, the middleware order (Origin check, session lookup, `requireUser` on `/api/admin/*`), and route mounting
 - `api/types.ts` - `AppEnv`, the Hono environment type every app, route and middleware shares (`Bindings` plus the `user` variable)
-- `api/routes/` - Route handlers (`auth.ts`: login, logout, me)
+- `api/routes/` - Route handlers (`auth.ts`: login, logout, me; `work.ts`: public `GET /api/work?category=` and `GET /api/work/:slug`)
 - `api/middleware/` - Hono middleware (`origin.ts`: CSRF Origin and Content-Type check; `session.ts`: sets `c.var.user` from the session cookie; `require-user.ts`: 401 without a logged-in user)
 - `api/db/` - One module per table; the only place SQL is written. Values always go through `.bind()`
 - `api/services/` - Logic shared by the Worker and scripts (`password.ts`: PBKDF2 hashing; `session-token.ts`: tokens and their SHA-256)
 - `migrations/` - D1 migrations. Never edit one that has been applied; add a new file instead
-- `scripts/` - Node scripts run with `node` directly (`create-user.ts`)
+- `scripts/` - Node scripts run with `node` directly (`create-user.ts`; `seed.ts`: turns `seed/work.json` into upserts and runs them with wrangler)
 - `test/` - Vitest tests (`*.test.ts`), plus the setup file that applies migrations to the test database
 - `vitest.config.ts` - Vitest with `@cloudflare/vitest-plugin`, reading `wrangler.jsonc` and `migrations/`
 - `wrangler.jsonc` - Worker config: entry point, static assets, and the `DB` D1 binding

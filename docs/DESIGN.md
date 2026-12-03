@@ -198,7 +198,7 @@ CREATE TABLE work_item (
     slug        TEXT NOT NULL UNIQUE,
     title       TEXT NOT NULL,
     category    TEXT NOT NULL CHECK (category IN ('programming', 'design', 'illustration', 'game')),
-    purpose     TEXT NOT NULL CHECK (purpose IN ('personal', 'school', 'commission', 'professional')),
+    purpose     TEXT NOT NULL CHECK (purpose IN ('personal', 'school', 'commission', 'professional', 'competition')),
     created_on  TEXT,                                        -- 'YYYY-MM-DD', when the work was made
     summary     TEXT NOT NULL DEFAULT '',                    -- hover card / card text
     body_md     TEXT NOT NULL DEFAULT '',                    -- full description + specs (Markdown)
@@ -560,6 +560,8 @@ The schedule runs backwards from the **2026-12-01** due date. It has a buffer be
 | 7 | **Buffer + submission** | Nov 30 | Run the requirements checklist (§1.1) on the deployed site; fix gaps; demo account created for the instructor; submit | all |
 | — | *Stretch:* polish | after Dec 1 | Custom domain, drag-to-reorder, OG meta injection, existing images copied to R2, CSP tuning | n/a |
 | — | ~~Blog~~ | n/a | Cancelled (§15) | n/a |
+
+**Progress (2026-12-03):** milestones 1–2 are done for the existing content: `0002_work.sql`, `seed/work.json` and `pnpm db:seed:local`/`db:seed:remote`, `api/db/work.ts`, the public `GET /api/work?category=` and `GET /api/work/:slug` routes with tests, and the work pages loading through a React Router loader. `src/data/work.ts` is deleted. Still open there: `db:reset:local`, the `/work/item/:slug` detail page, and Zod/shared schemas (the `WorkItem` type is duplicated in `api/db/work.ts` and `src/lib/work.ts` for now). Milestone 4 has `requireUser` and React Router; the Dashboard is next.
 
 **Progress (2026-11-13):** milestone 4 was started first and is mostly done: the tables, `pnpm user:create`, the login page wired to the API, the browser-session cookie, logout, "hi, *name*" and log out in the footer, the rate-limited login and its tests. Still open in milestone 4: `requireUser`, the Dashboard and the R8 browser-close Playwright test. Milestone 1 is partly done (`wrangler.jsonc`, the Cloudflare Vite plugin and the Hono app with `/api/health` exist; the work table, seed and seed scripts don't yet). Milestones 2–3 haven't started.
 
