@@ -1,0 +1,67 @@
+# Checks every push and pull request, and deploys master to Cloudflare once the checks pass.
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN   a token with the "Edit Cloudflare Workers" template plus D1 Edit
+#   CLOUDFLARE_ACCOUNT_ID  from the Workers & Pages overview in the Cloudflare dashboard
+name: Deploy site
+
+on:
+    push:
+        branches: ['master']
+    pull_request:
+
+# Never run two deploys at once; a newer push waits for the one in progress
+concurrency:
+    group: deploy-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: pnpm/action-setup@v4
+              with:
+                  version: 10.34.3
+
+            # Same Node major as .mise.toml
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm typecheck
+            - run: pnpm test
+
+    deploy:
+        needs: test
+        # Pull requests only get the checks above
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        runs-on: ubuntu-latest
+        env:
+            CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+            CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        steps:
+            # The images and fonts are in Git LFS; without lfs: true the site would ship pointer files instead
+            - uses: actions/checkout@v4
+              with:
+                  lfs: true
+
+            - uses: pnpm/action-setup@v4
+              with:
+                  version: 10.34.3
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+
+            - run: pnpm install --frozen-lockfile
+
+            # Migrate before deploying, so new code never runs against old tables.
+            # Seeding stays manual: it would overwrite pieces edited on the site
+            - run: pnpm db:migrate:remote
+
+            # "pnpm run", because "pnpm deploy" is a built-in pnpm command
+            - run: pnpm run deploy
