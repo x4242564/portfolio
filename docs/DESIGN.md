@@ -339,7 +339,7 @@ The write routes live under `/api/admin/` rather than `/api/work` so that one `r
 - **Stored metadata:** the R2 object records `httpMetadata.contentType`, and `/media` serves that exact type with `X-Content-Type-Options: nosniff`.
 
 **Caching.**
-- Public `GET /api/*` routes send `Cache-Control: public, max-age=60, stale-while-revalidate=600`.
+- Public `GET /api/*` routes send `Cache-Control: no-cache`, so browsers check with the server on every load. They first sent `public, max-age=60, stale-while-revalidate=600`, which kept deleted or edited pieces on the work pages for up to 11 minutes once editing moved onto the site.
 - `/media/*` sends `public, max-age=31536000, immutable`. That's safe because keys are never reused (§5.2).
 - Logged-in routes and `/api/auth/*` send `no-store`.
 

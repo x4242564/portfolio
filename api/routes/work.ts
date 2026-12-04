@@ -4,10 +4,11 @@ import type { AppEnv } from '../types.ts'
 
 const work = new Hono<AppEnv>()
 
-// Public and the same for everyone, so browsers and the edge can cache it briefly (DESIGN 6, Caching)
+// Pieces can be edited or deleted from the admin pages at any time, so browsers must check with
+// the server on every load instead of reusing an old copy (DESIGN 6, Caching)
 work.use(async (c, next) => {
     await next()
-    if (c.res.ok) c.header('Cache-Control', 'public, max-age=60, stale-while-revalidate=600')
+    if (c.res.ok) c.header('Cache-Control', 'no-cache')
 })
 
 // GET /api/work?category=design

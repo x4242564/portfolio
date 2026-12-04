@@ -46,9 +46,9 @@ describe('GET /api/work?category=', () => {
         })
     })
 
-    it('is publicly cacheable', async () => {
+    it('makes browsers check for changes on every load, so edits and deletes show straight away', async () => {
         const response = await get('/api/work?category=design')
-        expect(response.headers.get('Cache-Control')).toContain('public')
+        expect(response.headers.get('Cache-Control')).toBe('no-cache')
     })
 
     it('rejects an unknown or missing category with 400', async () => {
