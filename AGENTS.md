@@ -26,7 +26,7 @@ Use pnpm, not npm: npm can't install this project's dependencies.
 - `src/router.tsx` - React Router (data mode) route table: `/`, `/work/:category`, `/login`, and the logged-in `/admin` pages behind `requireUserLoader`; also rewrites old `/#design`-style hash links to real URLs
 - `src/pages/admin/` - Logged-in pages, lazy-loaded so visitors never download them (`Dashboard.tsx`: `/admin`, work counts; `ManageWork.tsx`: `/admin/work`, list with edit and delete; `WorkEditor.tsx`: `/admin/work/new` and `/admin/work/:id`, one form for create and update; `TagInput.tsx`: the tools tag field)
 - `src/lib/admin.ts` - `adminRequest()` for the `/api/admin` API (always sends JSON, throws `ApiError`), `adminLoad()` for route loaders (401 redirects to login), and the editor's category and purpose lists
-- `src/App.tsx` - The root layout (`App`, with `<Outlet />` and scroll restoration), the page components (`Home`, `WorkPage`, `Login`) and `workLoader`, which fetches a category's work before the page renders
+- `src/App.tsx` - The root layout (`App`, with `<Outlet />` and scroll restoration), the page components (`Home`, `WorkPage`, `Login`), `homeLoader` (each category's images for the home showcase slideshows) and `workLoader`, which fetches a category's work before the page renders
 - `src/lib/work.ts` - `WorkItem` type and `fetchWork()` for `GET /api/work`. Mirrors `WorkItem` in `api/db/work.ts`; change both together
 - `seed/work.json` - Portfolio content (programming, design, and illustration work), seeded into D1. The database is the source of truth; edit this file and reseed to change content
 - `src/index.css` - Global CSS entrypoint: imports the design tokens and Tailwind, then the site styles

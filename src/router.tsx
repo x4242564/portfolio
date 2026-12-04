@@ -1,5 +1,5 @@
 import { createBrowserRouter, redirect } from 'react-router'
-import App, { Home, Login, WorkError, WorkPage, workLoader } from './App'
+import App, { Home, homeLoader, Login, WorkError, WorkPage, workLoader } from './App'
 import { requireUserLoader } from './lib/auth'
 
 // Links from before React Router used hashes (/#design). Rewrite them to the real
@@ -20,7 +20,7 @@ export const router = createBrowserRouter([
         path: '/',
         Component: App,
         children: [
-            { index: true, Component: Home },
+            { index: true, loader: homeLoader, Component: Home },
             { path: 'work', loader: () => redirect('/work/programming') },
             { path: 'work/:category', loader: workLoader, Component: WorkPage, ErrorBoundary: WorkError },
             { path: 'login', Component: Login },

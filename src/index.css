@@ -180,6 +180,43 @@ h2 { font-size: var(--text-title-lg); line-height: var(--leading-tight); }
 .showcase-grid { display: flex; width: min(79.8125rem, 100%); gap: var(--space-12); margin: var(--space-12) 0 var(--space-8); }
 /* Each card button: equal share of the row, 44px minimum tap target, UI label size */
 .showcase-grid button { flex: 1; min-height: var(--control-min-size); font-size: var(--text-display-ui); }
+/* Slideshow box: images stack inside it and are clipped to its rounded corners */
+.showcase-grid .showcase-slides { position: relative; overflow: hidden; }
+/* Every slide fills the box, cropped to fit, hidden until it's the active one */
+.showcase-slides img {
+    position: absolute; /* Stack the slides on top of each other */
+    inset: 0; /* Fill the box */
+    width: 100%; /* Full width */
+    height: 100%; /* Full height */
+    object-fit: cover; /* Crop to fill without stretching */
+    opacity: 0; /* Hidden */
+    transition: opacity var(--duration-slow) var(--ease-standard); /* Crossfade; instant with reduced motion */
+}
+/* The slide being shown */
+.showcase-slides img.active { opacity: 1; }
+/* A panning slide is sized by panGeometry in App.tsx instead of filling the box. At rest it sits at
+   the end of its pan, so a slide fading out after its pan holds still instead of jumping back */
+.showcase-slides img.panning {
+    inset: auto; /* Drop the fill-the-box sizing */
+    top: 0; /* Start from the top-left corner, then translate */
+    left: 0; /* Start from the top-left corner, then translate */
+    width: var(--pan-width); /* Covers the box, plus any zoom */
+    height: var(--pan-height); /* Covers the box, plus any zoom */
+    max-width: none; /* Allow it to be bigger than the box */
+    transform: translate(var(--pan-end)); /* Resting position: the end of the pan */
+}
+/* While shown, pan a short stretch through the middle over exactly one slide's time, then hold */
+.showcase-slides img.panning.active { animation: showcase-pan var(--slide-ms) linear forwards; }
+/* Pausing the slideshow (button, hover or focus) freezes the pan too. As specific as the rule above,
+   and after it, because that rule's animation shorthand resets the play state to running */
+.showcase-slides.paused img.panning.active { animation-play-state: paused; }
+@keyframes showcase-pan {
+    from { transform: translate(var(--pan-start)); } /* A little before the middle */
+    to { transform: translate(var(--pan-end)); } /* A little past the middle */
+}
+/* Pause/play control under the boxes: underlined soft grey text, 44px tap target, white on hover */
+.showcase-pause { min-height: var(--control-min-size); margin-bottom: var(--space-4); color: var(--color-text-secondary); font-size: var(--text-body); text-decoration: underline; }
+.showcase-pause:hover { color: var(--color-text-primary); }
 /* Card tile above the label: block, 446px tall, rounded, dark fill, 8px gap below, animates on hover */
 .showcase-grid span { display: block; height: 446px; border-radius: var(--radius-xl); background: var(--color-bg-card); margin-bottom: var(--space-2); transition: var(--duration-normal) var(--ease-standard); }
 /* Hovering a card lightens the tile and lifts it 4px */
