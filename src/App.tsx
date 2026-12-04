@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type SubmitEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject, type SubmitEvent } from 'react'
 import {
     Link,
     Navigate,
@@ -441,16 +441,61 @@ function ShowcaseSlideshow({ images, paused, animate, delay }: { images: WorkIte
     )
 }
 
+// Smallest and largest font size the about text may use. 18px is the floor for long text in DESIGN_SYSTEM.md
+const ABOUT_TEXT_MIN_PX = 18
+const ABOUT_TEXT_MAX_PX = 48
+
+// Sizes the about text so it fills its speech bubbles: the largest font size at which every
+// paragraph's text fits inside its bubble. Both paragraphs get the same size so they match.
+// Reruns when the bubbles resize and once the handwritten font has loaded, since both change the fit
+function useFitAboutText(boxRef: RefObject<HTMLDivElement | null>) {
+    useLayoutEffect(() => {
+        const box = boxRef.current
+        if (!box) return
+        const paragraphs = [...box.querySelectorAll('p')]
+
+        // Whether every paragraph's text fits its bubble, inside the padding, at this size
+        function fits(size: number) {
+            return paragraphs.every((p) => {
+                p.style.fontSize = `${size}px`
+                const text = p.firstElementChild as HTMLElement
+                const style = getComputedStyle(p)
+                const height = p.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+                const width = p.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+                return text.offsetHeight <= height && text.scrollWidth <= width
+            })
+        }
+
+        // Binary search to the nearest half pixel; the bubbles' size doesn't depend on the text, so this can't loop
+        function fit() {
+            let low = ABOUT_TEXT_MIN_PX
+            let high = ABOUT_TEXT_MAX_PX
+            while (high - low > 0.5) {
+                const middle = (low + high) / 2
+                if (fits(middle)) low = middle
+                else high = middle
+            }
+            for (const p of paragraphs) p.style.fontSize = `${low}px`
+        }
+
+        fit()
+        const observer = new ResizeObserver(fit)
+        observer.observe(box)
+        void document.fonts.ready.then(fit)
+        return () => observer.disconnect()
+    }, [boxRef])
+}
+
 // /
 export function Home() {
     const navigate = useNavigate()
     const showcase = useLoaderData() as ShowcaseImages
     const reducedMotion = usePrefersReducedMotion()
-    // The "pause slideshow" button stops all three; pointing at or focusing a box stops just that one
-    const [pausedByVisitor, setPausedByVisitor] = useState(false)
+    // Pointing at or focusing a box pauses its slideshow
     const [held, setHeld] = useState<WorkView | null>(null)
+    const aboutRef = useRef<HTMLDivElement>(null)
+    useFitAboutText(aboutRef)
     usePageTitle('Amari Booth — Portfolio')
-    const animated = !reducedMotion && CATEGORIES.some((category) => showcase[category].length > 1)
     return (
         <>
             <header>
@@ -475,9 +520,20 @@ export function Home() {
                         <img src={`${A}amaribooth.png`} alt="Amari Booth" className="portrait" />
                         <p>me, Amari Booth <img src={`${A}arrow.svg`} alt="" /></p>
                     </div>
-                    <div className="about-copy">
-                        <p>I’m Amari Booth, a computer science student and multidisciplinary creator who enjoys turning rough ideas into thoughtful, useful experiences. My work moves between full-stack software, visual design, and illustration.</p>
-                        <p>I’m especially drawn to projects that improve access, make complex systems easier to understand, and give communities better tools. Whether I’m debugging an API or refining a composition, I care about clear choices and the people on the other side of them.</p>
+                    {/* Each paragraph's text is wrapped in a span so useFitAboutText can measure it */}
+                    <div className="about-copy" ref={aboutRef}>
+                        <p>
+                            <span>
+                                I’m Amari Booth, a computer science student and multidisciplinary creator who enjoys turning rough ideas into thoughtful, useful
+                                experiences. My work moves between full-stack software, visual design, and illustration.
+                            </span>
+                        </p>
+                        <p>
+                            <span>
+                                I’m especially drawn to projects that improve access, make complex systems easier to understand, and give communities better tools.
+                                Whether I’m debugging an API or refining a composition, I care about clear choices and the people on the other side of them.
+                            </span>
+                        </p>
                     </div>
                 </section>
 
@@ -496,7 +552,7 @@ export function Home() {
                             >
                                 <ShowcaseSlideshow
                                     images={showcase[item]}
-                                    paused={reducedMotion || pausedByVisitor || held === item}
+                                    paused={reducedMotion || held === item}
                                     animate={!reducedMotion}
                                     delay={i * SLIDE_STAGGER_MS}
                                 />
@@ -504,11 +560,6 @@ export function Home() {
                             </button>
                         ))}
                     </div>
-                    {animated && (
-                        <button className="showcase-pause" aria-pressed={pausedByVisitor} onClick={() => setPausedByVisitor((paused) => !paused)}>
-                            {pausedByVisitor ? 'play slideshow' : 'pause slideshow'}
-                        </button>
-                    )}
                     <p>like what you see? choose a category for more</p>
                 </section>
 

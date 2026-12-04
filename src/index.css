@@ -207,16 +207,13 @@ h2 { font-size: var(--text-title-lg); line-height: var(--leading-tight); }
 }
 /* While shown, pan a short stretch through the middle over exactly one slide's time, then hold */
 .showcase-slides img.panning.active { animation: showcase-pan var(--slide-ms) linear forwards; }
-/* Pausing the slideshow (button, hover or focus) freezes the pan too. As specific as the rule above,
+/* Pausing the slideshow (hover or focus) freezes the pan too. As specific as the rule above,
    and after it, because that rule's animation shorthand resets the play state to running */
 .showcase-slides.paused img.panning.active { animation-play-state: paused; }
 @keyframes showcase-pan {
     from { transform: translate(var(--pan-start)); } /* A little before the middle */
     to { transform: translate(var(--pan-end)); } /* A little past the middle */
 }
-/* Pause/play control under the boxes: underlined soft grey text, 44px tap target, white on hover */
-.showcase-pause { min-height: var(--control-min-size); margin-bottom: var(--space-4); color: var(--color-text-secondary); font-size: var(--text-body); text-decoration: underline; }
-.showcase-pause:hover { color: var(--color-text-primary); }
 /* Card tile above the label: block, 446px tall, rounded, dark fill, 8px gap below, animates on hover */
 .showcase-grid span { display: block; height: 446px; border-radius: var(--radius-xl); background: var(--color-bg-card); margin-bottom: var(--space-2); transition: var(--duration-normal) var(--ease-standard); }
 /* Hovering a card lightens the tile and lifts it 4px */
