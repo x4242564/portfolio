@@ -524,14 +524,18 @@ export function Home() {
                     <div className="about-copy" ref={aboutRef}>
                         <p>
                             <span>
-                                I’m Amari Booth, a computer science student and multidisciplinary creator who enjoys turning rough ideas into thoughtful, useful
-                                experiences. My work moves between full-stack software, visual design, and illustration.
+                                Currently a Computer Science major at Georgia State University, I am a highly motivated developer continuously working to broaden my
+                                skill set. During my time at GSU, I have actively expanded my technical toolkit, building complex applications using
+                                Python, C, Java, DBeaver, and MySQL. Additionally, I've taught myself frameworks like Flutter and React to develop personal projects,
+                                front-end interfaces, and websites for clients. 
                             </span>
                         </p>
                         <p>
                             <span>
-                                I’m especially drawn to projects that improve access, make complex systems easier to understand, and give communities better tools.
-                                Whether I’m debugging an API or refining a composition, I care about clear choices and the people on the other side of them.
+                                My love for design and programming began as a child, beginning my journey as an
+                                indie game developer. I spent much of my free time illustrating and designing, which eventually led me to study technical design,
+                                architecture, and mechanical engineering in high school. Today, I apply that multidisciplinary foundation to my software development.
+                                Always open to connecting about front-end engineering, mobile development, or creative software projects. Feel free to reach out!
                             </span>
                         </p>
                     </div>
