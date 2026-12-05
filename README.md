@@ -33,8 +33,8 @@ Accounts are invite-only (no public sign-up); they are created with `pnpm user:c
 
 ## Features
 
-- **Public site:** home page with an about section and panning slideshows of each category; work pages for programming projects (with GitHub, website, Devpost and extra links) and design and illustration galleries.
-- **Admin area:** dashboard with work counts; Manage Work list grouped by category; editor with image upload, tools as tags, additional links, and a published/hidden switch.
+- **Public site:** home page with an about section and panning slideshows of each category; work pages for programming projects (with GitHub, website, Devpost, Instagram and other links as icons) and design and illustration galleries.
+- **Admin area:** dashboard with work counts; Manage Work list grouped by category; editor with image upload, tools as tags, links picked by type from a dropdown, and a published/hidden switch.
 - **Image handling:** uploads are checked by their actual file bytes (PNG, JPEG, WebP, GIF only; SVG rejected), limited to 15 MB, and stored under never-reused names. Unused uploads are removed by a daily scheduled job, or on demand from the dashboard.
 
 ## Running locally

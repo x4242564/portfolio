@@ -205,8 +205,7 @@ CREATE TABLE work_item (
     tools       TEXT NOT NULL DEFAULT '[]' CHECK (JSON_VALID(tools)),   -- JSON array of strings
     image_src   TEXT NOT NULL,                               -- '/assets/x.png' (repo) or '/media/<key>' (R2)
     image_alt   TEXT NOT NULL,
-    links       TEXT NOT NULL DEFAULT '{}' CHECK (JSON_VALID(links)),   -- { github?, website?, devpost? }
-    extra_links TEXT NOT NULL DEFAULT '[]' CHECK (JSON_VALID(extra_links)), -- [{ label, url }], added by 0003_work_extra_links.sql
+    links       TEXT NOT NULL DEFAULT '{}' CHECK (JSON_VALID(links)),   -- [{ type, url, label? }] in display order (0004_work_links_list.sql); type is github, website, devpost, instagram or other
     sort_order  INTEGER NOT NULL DEFAULT 0,
     published   INTEGER NOT NULL DEFAULT 1 CHECK (published IN (0, 1)),
     created_at  TEXT NOT NULL DEFAULT (STRFTIME('%Y-%m-%dT%H:%M:%fZ', 'now')),
@@ -567,6 +566,8 @@ The schedule runs backwards from the **2026-12-01** due date. It has a buffer be
 | — | ~~Blog~~ | n/a | Cancelled (§15) | n/a |
 
 **Progress (2026-12-03, R2 uploads):** image upload is built. The editor uploads a file to `POST /api/admin/uploads` (multipart; the Origin middleware allows multipart on that one path), which checks the magic bytes (PNG, JPEG, WebP, GIF; never SVG) and the 15 MB limit, then stores it in the `IMAGES` R2 bucket under `work/<name>-<12 hex>.<ext>` with its content type. `GET /media/<key>` serves it with `nosniff` and a one-year immutable cache. Deleting a piece, or replacing its image, deletes the old upload once no other piece uses it. Unused uploads are removed in two ways: the editor deletes an upload it replaced before saving (`DELETE /api/admin/uploads`), and a daily Cron Trigger (09:00 UTC, `api/services/cleanup.ts`) deletes any `work/` upload no piece uses once it's over a day old, plus expired sessions. The dashboard's "remove unused images" button runs the same cleanup on demand. Still open: copying the existing `/assets/` work images into R2.
+
+**Progress (2026-12-04, links):** links are one ordered list per piece, `[{ type, url, label? }]`, in the `links` column. In the editor each link is a row with a type dropdown (GitHub, Website, Devpost, Instagram, Other), the URL, and for Other an optional name; the type picks the icon on the public card (`link-icon.svg` for Other). Migration `0004_work_links_list.sql` merged the old `{ github?, website?, devpost? }` object and the `extra_links` list (as Other, keeping their labels) into it and dropped `extra_links`.
 
 **Progress (2026-12-03, editor fields):** tools are edited as tags (Enter or comma adds one, each has a remove button), and pieces can have up to 10 labelled additional links (`extra_links`, migration 0003), shown as text links on the public programming cards. Image upload is still planned (it will replace the image path field once R2 storage exists).
 

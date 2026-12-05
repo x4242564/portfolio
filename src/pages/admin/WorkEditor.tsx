@@ -14,7 +14,7 @@ import {
     uploadImage,
     type WorkInput,
 } from '../../lib/admin'
-import type { ExtraLink, WorkItem } from '../../lib/work'
+import { LINK_KINDS, type LinkType, type WorkItem, type WorkLink } from '../../lib/work'
 import { TagInput } from './TagInput'
 
 // A blank piece for /admin/work/new
@@ -28,8 +28,7 @@ const EMPTY: WorkInput = {
     bodyMd: '',
     tools: [],
     image: { src: '', alt: '' },
-    links: {},
-    extraLinks: [],
+    links: [],
     sortOrder: 0,
     published: true,
 }
@@ -73,7 +72,14 @@ export function Component() {
         setError('')
         setPending(true)
         // Rows left completely empty are dropped instead of failing validation
-        const body: WorkInput = { ...form, extraLinks: form.extraLinks.filter((link) => link.label.trim() || link.url.trim()) }
+        const body: WorkInput = {
+            ...form,
+            links: form.links
+                // Rows left without a URL are dropped instead of failing validation
+                .filter((link) => link.url.trim())
+                // Only "other" links keep a name
+                .map((link) => (link.type === 'other' && link.label?.trim() ? link : { type: link.type, url: link.url })),
+        }
         try {
             if (item) await adminRequest('PATCH', `/work/${item.id}`, body)
             else await adminRequest('POST', '/work', body)
@@ -210,16 +216,7 @@ export function Component() {
                             onChange={(event) => set('image', { ...form.image, alt: event.target.value })}
                         />
 
-                        {(['github', 'website', 'devpost'] as const).map((key) => (
-                            <LinkField
-                                key={key}
-                                name={key}
-                                value={form.links[key] ?? ''}
-                                onChange={(value) => set('links', { ...form.links, [key]: value || undefined })}
-                            />
-                        ))}
-
-                        <ExtraLinksField links={form.extraLinks} onChange={(extraLinks) => set('extraLinks', extraLinks)} />
+                        <LinksField links={form.links} onChange={(links) => set('links', links)} />
 
                         <label htmlFor="work-order">order</label>
                         <input
@@ -254,28 +251,35 @@ export function Component() {
     )
 }
 
-// Any number of extra links, each a label and a URL, with add and remove buttons
-function ExtraLinksField({ links, onChange }: { links: ExtraLink[]; onChange: (links: ExtraLink[]) => void }) {
-    function update(index: number, change: Partial<ExtraLink>) {
+// Matches MAX_LINKS in api/services/work-input.ts
+const MAX_LINKS = 10
+
+// The piece's links, in order. Each row is a type dropdown (which picks the icon on the site), the URL,
+// a name for "other" links, and a remove button
+function LinksField({ links, onChange }: { links: WorkLink[]; onChange: (links: WorkLink[]) => void }) {
+    function update(index: number, change: Partial<WorkLink>) {
         onChange(links.map((link, i) => (i === index ? { ...link, ...change } : link)))
     }
 
     return (
         <>
-            <span className="admin-fields-label" id="work-extra-links">
-                more links
+            <span className="admin-fields-label" id="work-links">
+                links
             </span>
-            <div className="extra-links" role="group" aria-labelledby="work-extra-links">
+            <div className="link-rows" role="group" aria-labelledby="work-links">
                 {links.map((link, index) => (
-                    <div className="extra-link" key={index}>
-                        <input
-                            aria-label={`Link ${index + 1} label`}
-                            placeholder="label, e.g. slides"
-                            value={link.label}
-                            maxLength={60}
-                            required
-                            onChange={(event) => update(index, { label: event.target.value })}
-                        />
+                    <div className="link-row" key={index}>
+                        <select
+                            aria-label={`Link ${index + 1} type`}
+                            value={link.type}
+                            onChange={(event) => update(index, { type: event.target.value as LinkType })}
+                        >
+                            {(Object.keys(LINK_KINDS) as LinkType[]).map((type) => (
+                                <option value={type} key={type}>
+                                    {LINK_KINDS[type].name}
+                                </option>
+                            ))}
+                        </select>
                         <input
                             aria-label={`Link ${index + 1} URL`}
                             type="url"
@@ -287,23 +291,24 @@ function ExtraLinksField({ links, onChange }: { links: ExtraLink[]; onChange: (l
                         <button type="button" aria-label={`Remove link ${index + 1}`} onClick={() => onChange(links.filter((_, i) => i !== index))}>
                             remove
                         </button>
+                        {link.type === 'other' && (
+                            <input
+                                className="link-row-name"
+                                aria-label={`Link ${index + 1} name`}
+                                placeholder="name, e.g. slides (optional)"
+                                value={link.label ?? ''}
+                                maxLength={60}
+                                onChange={(event) => update(index, { label: event.target.value })}
+                            />
+                        )}
                     </div>
                 ))}
-                {links.length < 10 && (
-                    <button type="button" className="extra-links-add" onClick={() => onChange([...links, { label: '', url: '' }])}>
+                {links.length < MAX_LINKS && (
+                    <button type="button" className="link-rows-add" onClick={() => onChange([...links, { type: 'github', url: '' }])}>
                         + add a link
                     </button>
                 )}
             </div>
-        </>
-    )
-}
-
-function LinkField({ name, value, onChange }: { name: string; value: string; onChange: (value: string) => void }) {
-    return (
-        <>
-            <label htmlFor={`work-link-${name}`}>{name} link</label>
-            <input id={`work-link-${name}`} type="url" placeholder="https://" value={value} onChange={(event) => onChange(event.target.value)} />
         </>
     )
 }

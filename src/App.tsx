@@ -12,7 +12,7 @@ import {
     type LoaderFunctionArgs,
 } from 'react-router'
 import { useAuth } from './lib/auth'
-import { fetchWork, type WorkItem, type WorkLinks } from './lib/work'
+import { fetchWork, LINK_KINDS, type WorkItem, type WorkLink } from './lib/work'
 
 const A = '/assets/'
 const CATEGORIES = ['programming', 'design', 'illustration'] as const
@@ -115,18 +115,21 @@ function WorkHero({ active }: { active: WorkView }) {
     )
 }
 
-function LinkIcons({ links, className = '' }: { links: WorkLinks; className?: string }) {
-    const icons: Record<keyof WorkLinks, string> = { github: 'github-icon.svg', website: 'web-icon.svg', devpost: 'devpost-icon.svg' }
-    const entries = Object.entries(links).filter((entry): entry is [keyof WorkLinks, string] => Boolean(entry[1]))
-    if (!entries.length) return null
+// A piece's links as a row of icons, in the order they were added. The icon comes from the link's
+// type; an "other" link is named by its label when it has one
+function LinkIcons({ links, className = '' }: { links: WorkLink[]; className?: string }) {
+    if (!links.length) return null
 
     return (
         <div className={`link-icons ${className}`}>
-            {entries.map(([type, url]) => (
-                <a href={url} target="_blank" rel="noreferrer" aria-label={`Open ${type}`} key={type}>
-                    <img src={`${A}${icons[type]}`} alt="" />
-                </a>
-            ))}
+            {links.map((link, i) => {
+                const name = link.type === 'other' && link.label ? link.label : LINK_KINDS[link.type].name
+                return (
+                    <a href={link.url} target="_blank" rel="noreferrer" aria-label={`Open ${name}`} title={name} key={i}>
+                        <img src={`${A}${LINK_KINDS[link.type].icon}`} alt="" />
+                    </a>
+                )
+            })}
         </div>
     )
 }
@@ -144,17 +147,6 @@ function Programming({ items }: { items: WorkItem[] }) {
                         <p>{project.summary}</p>
                         <p>{project.tools.join(' · ')}</p>
                         <LinkIcons links={project.links} className={index === 0 ? 'flex' : ''} />
-                        {project.extraLinks.length > 0 && (
-                            <ul className="extra-link-list">
-                                {project.extraLinks.map((link) => (
-                                    <li key={link.url}>
-                                        <a href={link.url} target="_blank" rel="noreferrer">
-                                            {link.label}
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
                     </div>
                 </article>
             ))}

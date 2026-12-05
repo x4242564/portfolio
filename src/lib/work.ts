@@ -1,9 +1,18 @@
 // What GET /api/work sends for each piece. Mirrors WorkItem in api/db/work.ts:
 // change both together until the shared schemas exist (DESIGN 9.2, shared/schemas.ts)
-export type WorkLinks = { github?: string; website?: string; devpost?: string }
+// The kinds of link a piece can have, in the order the editor's dropdown lists them. Must match
+// LINK_TYPES in api/db/work.ts. Each has its own icon in public/assets; "other" is a plain link
+export const LINK_KINDS = {
+    github: { name: 'GitHub', icon: 'github-icon.svg' },
+    website: { name: 'Website', icon: 'web-icon.svg' },
+    devpost: { name: 'Devpost', icon: 'devpost-icon.svg' },
+    instagram: { name: 'Instagram', icon: 'instagram-link.svg' },
+    other: { name: 'Other', icon: 'link-icon.svg' },
+} as const
+export type LinkType = keyof typeof LINK_KINDS
 
-// A link outside the three with icons, shown by its label
-export type ExtraLink = { label: string; url: string }
+// One link on a piece. label is an optional name for an "other" link, read out by screen readers
+export type WorkLink = { type: LinkType; url: string; label?: string }
 
 export type WorkItem = {
     id: number
@@ -16,8 +25,8 @@ export type WorkItem = {
     bodyMd: string
     tools: string[]
     image: { src: string; alt: string }
-    links: WorkLinks
-    extraLinks: ExtraLink[]
+    // In display order
+    links: WorkLink[]
     sortOrder: number
     published: boolean
 }

@@ -547,14 +547,14 @@ h2 { font-size: var(--text-title-lg); line-height: var(--leading-tight); }
 .tag-input li button { min-width: var(--control-min-size); min-height: var(--control-min-size); border-radius: var(--radius-pill); color: var(--color-text-on-input); }
 .tag-input li button:hover { background: var(--color-bg-card-hover); color: var(--color-text-primary); }
 /* Hint under the box: small soft grey text */
-.tag-input p, .extra-links-add { color: var(--color-text-secondary); font-size: var(--text-body); }
+.tag-input p, .link-rows-add { color: var(--color-text-secondary); font-size: var(--text-body); }
 
-/* Additional links: one row per link, then the add button */
-.extra-links { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-/* One row: label box, URL box (wider), remove button */
-.extra-link { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; gap: var(--space-2); }
-/* Inputs in a link row match the other fields */
-.extra-link input {
+/* Links: one row per link, then the add button */
+.link-rows { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+/* One row: type dropdown, URL box (takes the rest), remove button; an "other" link's name goes underneath */
+.link-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-2); }
+/* Dropdown and inputs in a link row match the other fields */
+.link-row select, .link-row input {
     min-width: 0; /* Allow shrinking inside the grid */
     min-height: var(--control-min-size); /* 44px tap target */
     padding: var(--space-2) var(--space-4); /* 8px top and bottom, 16px sides */
@@ -563,15 +563,12 @@ h2 { font-size: var(--text-title-lg); line-height: var(--leading-tight); }
     color: var(--color-text-on-input); /* Dark text */
     font-size: var(--text-body); /* Body text size */
 }
+/* An "other" link's name: its own line, under the dropdown and URL */
+.link-row .link-row-name { grid-column: 1 / 3; }
 /* Remove and add: underlined text buttons with a 44px tap target, white on hover */
-.extra-link button, .extra-links-add { justify-self: start; min-height: var(--control-min-size); text-decoration: underline; }
-.extra-link button { color: var(--color-text-secondary); font-size: var(--text-body); }
-.extra-link button:hover, .extra-links-add:hover { color: var(--color-text-primary); }
-
-/* Public project cards: additional links as underlined labels in a wrapping row, 16px apart */
-.extra-link-list { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-top: var(--space-3); font-size: var(--text-body-lg); }
-.extra-link-list a { display: inline-flex; align-items: center; min-height: var(--control-min-size); color: var(--color-text-secondary); text-decoration: underline; }
-.extra-link-list a:hover { color: var(--color-text-primary); }
+.link-row button, .link-rows-add { justify-self: start; min-height: var(--control-min-size); text-decoration: underline; }
+.link-row button { color: var(--color-text-secondary); font-size: var(--text-body); }
+.link-row button:hover, .link-rows-add:hover { color: var(--color-text-primary); }
 
 /* Image field: preview, upload button and the current path, stacked */
 .image-upload { display: flex; flex-direction: column; align-items: start; gap: var(--space-2); min-width: 0; }
@@ -697,8 +694,10 @@ footer .social-icons { display: flex; gap: 5px; align-items: center; flex-wrap: 
     .admin-fields { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
     /* Editor labels: left-aligned above their field */
     .admin-fields label, .admin-fields-label { text-align: left; margin-top: var(--space-2); }
-    /* Link rows: label and URL share a line, remove goes underneath */
-    .extra-link { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    /* Link rows: dropdown and remove share the first line, the URL and any name go underneath at full width */
+    .link-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .link-row input, .link-row .link-row-name { grid-column: 1 / -1; }
+    .link-row button { grid-row: 1; grid-column: 2; }
     /* Manage Work rows: details wrap below the thumbnail, actions underneath */
     .admin-list li { flex-wrap: wrap; gap: var(--space-3); }
     /* Login panel */
