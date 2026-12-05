@@ -18,10 +18,16 @@
         ],
         "image_src": "/assets/program-thumbnails/avision-program.png",
         "image_alt": "AVision — Hacklanta '26, Social Good interface",
-        "links": {
-            "website": "https://atlantamamdani.photo/",
-            "devpost": "https://devpost.com/software/avision"
-        },
+        "links": [
+            {
+                "type": "website",
+                "url": "https://atlantamamdani.photo/"
+            },
+            {
+                "type": "devpost",
+                "url": "https://devpost.com/software/avision"
+            }
+        ],
         "sort_order": 0,
         "published": true
     },
@@ -40,9 +46,12 @@
         ],
         "image_src": "/assets/program-thumbnails/calculator-program.png",
         "image_alt": "DIY Calculator interface",
-        "links": {
-            "github": "https://github.com/x4242564/DIY-Calculator"
-        },
+        "links": [
+            {
+                "type": "github",
+                "url": "https://github.com/x4242564/DIY-Calculator"
+            }
+        ],
         "sort_order": 1,
         "published": true
     },
@@ -60,9 +69,12 @@
         ],
         "image_src": "/assets/program-thumbnails/ems-program.png",
         "image_alt": "Employee Management System interface",
-        "links": {
-            "github": "https://github.com/x4242564/Employee-Management-System"
-        },
+        "links": [
+            {
+                "type": "github",
+                "url": "https://github.com/x4242564/Employee-Management-System"
+            }
+        ],
         "sort_order": 2,
         "published": true
     },
@@ -79,7 +91,7 @@
         ],
         "image_src": "/assets/designs/nvidia-flyer.png",
         "image_alt": "ColorStack NVIDIA Event Flyer",
-        "links": {},
+        "links": [],
         "sort_order": 0,
         "published": true
     },
@@ -96,7 +108,7 @@
         ],
         "image_src": "/assets/designs/tech-league-hack-flyer.png",
         "image_alt": "Tech League Champion Round Hackathon Flyer",
-        "links": {},
+        "links": [],
         "sort_order": 1,
         "published": true
     },
@@ -113,7 +125,7 @@
         ],
         "image_src": "/assets/designs/prizepicks-flyer.png",
         "image_alt": "ColorStack PrizePicks event flyer",
-        "links": {},
+        "links": [],
         "sort_order": 2,
         "published": true
     },
@@ -129,7 +141,7 @@
         ],
         "image_src": "/assets/designs/42phone-wallpaper.png",
         "image_alt": "42 monogram",
-        "links": {},
+        "links": [],
         "sort_order": 3,
         "published": true
     },
@@ -145,7 +157,7 @@
         ],
         "image_src": "/assets/designs/homedepot-flyer.png",
         "image_alt": "Home Depot garden center advertisement",
-        "links": {},
+        "links": [],
         "sort_order": 4,
         "published": true
     },
@@ -161,7 +173,7 @@
         ],
         "image_src": "/assets/illustrations/crona-illustration.png",
         "image_alt": "Crona character illustration",
-        "links": {},
+        "links": [],
         "sort_order": 0,
         "published": true
     },
@@ -177,7 +189,7 @@
         ],
         "image_src": "/assets/illustrations/vampires-illustration.png",
         "image_alt": "Vampire illustration",
-        "links": {},
+        "links": [],
         "sort_order": 1,
         "published": true
     },
@@ -193,7 +205,7 @@
         ],
         "image_src": "/assets/illustrations/cell-illustration.png",
         "image_alt": "Cell character illustration",
-        "links": {},
+        "links": [],
         "sort_order": 2,
         "published": true
     }

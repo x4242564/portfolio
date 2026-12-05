@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 const ORIGIN = 'http://localhost'
 
-type Item = { slug: string; title: string; tools: string[]; links: Record<string, string>; image: { src: string; alt: string }; published: boolean }
+type Item = { slug: string; title: string; tools: string[]; links: { type: string; url: string; label?: string }[]; image: { src: string; alt: string }; published: boolean }
 
 function get(path: string) {
     return exports.default.fetch(`${ORIGIN}${path}`)
@@ -15,7 +15,7 @@ async function insertWork(slug: string, category: string, sortOrder: number, pub
         'INSERT INTO work_item (slug, title, category, purpose, tools, image_src, image_alt, links, sort_order, published) ' +
             'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     )
-        .bind(slug, `Title ${slug}`, category, 'personal', '["Krita"]', `/assets/${slug}.png`, `${slug} alt`, '{"github":"https://example.com"}', sortOrder, published)
+        .bind(slug, `Title ${slug}`, category, 'personal', '["Krita"]', `/assets/${slug}.png`, `${slug} alt`, '[{"type":"github","url":"https://example.com"}]', sortOrder, published)
         .run()
 }
 
@@ -40,7 +40,7 @@ describe('GET /api/work?category=', () => {
         expect(items[0]).toMatchObject({
             slug: 'drawing',
             tools: ['Krita'],
-            links: { github: 'https://example.com' },
+            links: [{ type: 'github', url: 'https://example.com' }],
             image: { src: '/assets/drawing.png', alt: 'drawing alt' },
             published: true,
         })

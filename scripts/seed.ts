@@ -16,7 +16,8 @@ type SeedItem = {
     tools: string[]
     image_src: string
     image_alt: string
-    links: Record<string, string>
+    // In display order; type picks the icon (github, website, devpost, instagram or other)
+    links: { type: string; url: string; label?: string }[]
     sort_order: number
     published: boolean
 }

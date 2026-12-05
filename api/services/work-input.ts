@@ -1,4 +1,4 @@
-import { CATEGORIES, PURPOSES, type Category, type ExtraLink, type Purpose } from '../db/work.ts'
+import { CATEGORIES, LINK_TYPES, PURPOSES, type Category, type Purpose, type WorkLink } from '../db/work.ts'
 
 // What the editor sends to create or update a piece. Every field is required, so an
 // update replaces the whole piece and there are no half-applied edits
@@ -12,15 +12,14 @@ export type WorkInput = {
     bodyMd: string
     tools: string[]
     image: { src: string; alt: string }
-    links: { github?: string; website?: string; devpost?: string }
-    extraLinks: ExtraLink[]
+    links: WorkLink[]
     sortOrder: number
     published: boolean
 }
 
 export type ParseResult = { ok: true; value: WorkInput } | { ok: false; message: string }
 
-const LINK_KEYS = ['github', 'website', 'devpost'] as const
+const MAX_LINKS = 10
 
 // Lowercase words joined by single hyphens: "avision", "colorstack-nvidia"
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -83,22 +82,19 @@ export function parseWorkInput(body: unknown): ParseResult {
         if (!IMAGE_SRC.test(imageSrc)) throw new Error('Image path must start with /assets/ or /media/')
         const imageAlt = text(image.alt, 'Image description', 300, true)
 
-        const rawLinks = (b.links ?? {}) as Record<string, unknown>
-        const links: WorkInput['links'] = {}
-        for (const key of LINK_KEYS) {
-            const value = rawLinks[key]
-            if (value === undefined || value === null || value === '') continue
-            links[key] = httpsUrl(text(value, `${key} link`, 500, true), `${key} link`)
-        }
-
-        // Optional, so older clients that don't send it still work
-        const rawExtra = b.extraLinks ?? []
-        if (!Array.isArray(rawExtra)) throw new Error('Additional links must be a list')
-        if (rawExtra.length > 10) throw new Error('At most 10 additional links')
-        const extraLinks = rawExtra.map((link: unknown, i) => {
+        const rawLinks = b.links ?? []
+        if (!Array.isArray(rawLinks)) throw new Error('Links must be a list')
+        if (rawLinks.length > MAX_LINKS) throw new Error(`At most ${MAX_LINKS} links`)
+        const links = rawLinks.map((link: unknown, i): WorkLink => {
             const l = (link ?? {}) as Record<string, unknown>
-            const label = text(l.label, `Additional link ${i + 1} label`, 60, true)
-            return { label, url: httpsUrl(text(l.url, `${label} link`, 500, true), `${label} link`) }
+            const type = l.type
+            if (typeof type !== 'string' || !(LINK_TYPES as readonly string[]).includes(type)) {
+                throw new Error(`Link ${i + 1} type must be one of: ${LINK_TYPES.join(', ')}`)
+            }
+            const url = httpsUrl(text(l.url, `Link ${i + 1}`, 500, true), `Link ${i + 1}`)
+            // Only "other" links keep a name; the rest are named by their type
+            const label = type === 'other' && l.label !== undefined && l.label !== null ? text(l.label, `Link ${i + 1} name`, 60, false) : ''
+            return label ? { type: type as WorkLink['type'], url, label } : { type: type as WorkLink['type'], url }
         })
 
         if (!Number.isInteger(b.sortOrder)) throw new Error('Order must be a whole number')
@@ -117,7 +113,6 @@ export function parseWorkInput(body: unknown): ParseResult {
                 tools,
                 image: { src: imageSrc, alt: imageAlt },
                 links,
-                extraLinks,
                 sortOrder: b.sortOrder as number,
                 published: b.published,
             },

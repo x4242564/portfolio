@@ -53,8 +53,7 @@ function piece(slug: string, src: string) {
         bodyMd: '',
         tools: [],
         image: { src, alt: 'test' },
-        links: {},
-        extraLinks: [],
+        links: [],
         sortOrder: 0,
         published: true,
     }

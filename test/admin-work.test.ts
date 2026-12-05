@@ -13,8 +13,7 @@ type Item = {
     slug: string
     title: string
     tools: string[]
-    links: Record<string, string>
-    extraLinks: { label: string; url: string }[]
+    links: { type: string; url: string; label?: string }[]
     published: boolean
 }
 
@@ -39,8 +38,7 @@ function piece(overrides: Record<string, unknown> = {}) {
         bodyMd: '',
         tools: ['Krita'],
         image: { src: '/assets/illustrations/test.png', alt: 'A test drawing' },
-        links: { github: 'https://github.com/example/repo' },
-        extraLinks: [{ label: 'Slides', url: 'https://example.com/slides' }],
+        links: [{ type: 'github', url: 'https://github.com/example/repo' }],
         sortOrder: 5,
         published: true,
         ...overrides,
@@ -112,23 +110,32 @@ describe('admin work CRUD (R6)', () => {
         expect(await errorCode(second)).toBe('slug_taken')
     })
 
-    it('stores additional links in order and shows them on the public API', async () => {
+    it('stores every link type in order, and shows them on the public API', async () => {
         const links = [
-            { label: 'Slides', url: 'https://example.com/slides' },
-            { label: 'Demo video', url: 'https://example.com/video' },
+            { type: 'instagram', url: 'https://instagram.com/example' },
+            { type: 'github', url: 'https://github.com/example/repo' },
+            { type: 'other', url: 'https://example.com/slides', label: 'Slides' },
+            { type: 'website', url: 'https://example.com/' },
+            { type: 'devpost', url: 'https://devpost.com/software/example' },
+            { type: 'other', url: 'https://example.com/unnamed' },
         ]
-        const created = await call('POST', '/api/admin/work', piece({ slug: 'linked-piece', extraLinks: links }))
-        expect(((await created.json()) as { item: Item }).item.extraLinks).toEqual(links)
+        const created = await call('POST', '/api/admin/work', piece({ slug: 'linked-piece', links }))
+        expect(((await created.json()) as { item: Item }).item.links).toEqual(links)
 
         const publicItem = (await (await exports.default.fetch(`${ORIGIN}/api/work/linked-piece`)).json()) as { item: Item }
-        expect(publicItem.item.extraLinks).toEqual(links)
+        expect(publicItem.item.links).toEqual(links)
     })
 
-    it('treats a missing extraLinks as none, for clients that predate it', async () => {
-        const { extraLinks: _, ...withoutExtra } = piece({ slug: 'no-extra-links' })
-        const created = await call('POST', '/api/admin/work', withoutExtra)
+    it('keeps a name only on "other" links', async () => {
+        const created = await call('POST', '/api/admin/work', piece({ slug: 'named-github', links: [{ type: 'github', url: 'https://github.com/x', label: 'Mine' }] }))
+        expect(((await created.json()) as { item: Item }).item.links).toEqual([{ type: 'github', url: 'https://github.com/x' }])
+    })
+
+    it('treats missing links as none', async () => {
+        const { links: _, ...withoutLinks } = piece({ slug: 'no-links' })
+        const created = await call('POST', '/api/admin/work', withoutLinks)
         expect(created.status).toBe(201)
-        expect(((await created.json()) as { item: Item }).item.extraLinks).toEqual([])
+        expect(((await created.json()) as { item: Item }).item.links).toEqual([])
     })
 
     it('returns 404 when updating a piece that does not exist', async () => {
@@ -145,14 +152,14 @@ describe('admin work input validation', () => {
         ['a malformed date', { createdOn: '12/03/2026' }],
         ['an empty title', { title: '   ' }],
         ['an off-site image', { image: { src: 'https://evil.example/x.png', alt: 'x' } }],
-        ['a javascript: link', { links: { website: 'javascript:alert(1)' } }],
-        ['a plain http link', { links: { website: 'http://example.com' } }],
+        ['a javascript: link', { links: [{ type: 'website', url: 'javascript:alert(1)' }] }],
+        ['a plain http link', { links: [{ type: 'website', url: 'http://example.com' }] }],
+        ['an unknown link type', { links: [{ type: 'myspace', url: 'https://example.com' }] }],
+        ['a link without a URL', { links: [{ type: 'github', url: ' ' }] }],
         ['tools that are not a list', { tools: 'Krita' }],
         ['a fractional sort order', { sortOrder: 1.5 }],
-        ['an additional link without a label', { extraLinks: [{ label: ' ', url: 'https://example.com' }] }],
-        ['an additional link that is not https', { extraLinks: [{ label: 'Demo', url: 'javascript:alert(1)' }] }],
-        ['additional links that are not a list', { extraLinks: 'https://example.com' }],
-        ['more than 10 additional links', { extraLinks: Array.from({ length: 11 }, (_, i) => ({ label: `L${i}`, url: 'https://example.com' })) }],
+        ['links that are not a list', { links: { github: 'https://github.com/x' } }],
+        ['more than 10 links', { links: Array.from({ length: 11 }, () => ({ type: 'other', url: 'https://example.com' })) }],
     ]
 
     for (const [name, overrides] of invalid) {

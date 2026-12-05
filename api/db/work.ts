@@ -21,12 +21,16 @@ type WorkRow = {
     image_src: string
     image_alt: string
     links: string
-    extra_links: string
     sort_order: number
     published: number
 }
 
-export type ExtraLink = { label: string; url: string }
+// The kinds of link a piece can have. Each has its own icon on the site; "other" uses a plain link icon
+export const LINK_TYPES = ['github', 'website', 'devpost', 'instagram', 'other'] as const
+export type LinkType = (typeof LINK_TYPES)[number]
+
+// One link on a piece. label is an optional name for an "other" link, read out by screen readers
+export type WorkLink = { type: LinkType; url: string; label?: string }
 
 // A piece of work as the API sends it: camelCase, JSON columns parsed (DESIGN 5.4)
 export type WorkItem = {
@@ -40,15 +44,14 @@ export type WorkItem = {
     bodyMd: string
     tools: string[]
     image: { src: string; alt: string }
-    links: { github?: string; website?: string; devpost?: string }
-    // Any other links, each with its own label, in display order
-    extraLinks: ExtraLink[]
+    // In display order
+    links: WorkLink[]
     sortOrder: number
     published: boolean
 }
 
 const COLUMNS =
-    'id, slug, title, category, purpose, created_on, summary, body_md, tools, image_src, image_alt, links, extra_links, sort_order, published'
+    'id, slug, title, category, purpose, created_on, summary, body_md, tools, image_src, image_alt, links, sort_order, published'
 
 function toWorkItem(row: WorkRow): WorkItem {
     return {
@@ -63,7 +66,6 @@ function toWorkItem(row: WorkRow): WorkItem {
         tools: JSON.parse(row.tools),
         image: { src: row.image_src, alt: row.image_alt },
         links: JSON.parse(row.links),
-        extraLinks: JSON.parse(row.extra_links),
         sortOrder: row.sort_order,
         published: row.published === 1,
     }
@@ -122,7 +124,7 @@ export async function findWorkById(db: D1Database, id: number): Promise<WorkItem
 }
 
 // The input's fields in the order of WRITE_COLUMNS, as D1 values
-const WRITE_COLUMNS = ['slug', 'title', 'category', 'purpose', 'created_on', 'summary', 'body_md', 'tools', 'image_src', 'image_alt', 'links', 'extra_links', 'sort_order', 'published']
+const WRITE_COLUMNS = ['slug', 'title', 'category', 'purpose', 'created_on', 'summary', 'body_md', 'tools', 'image_src', 'image_alt', 'links', 'sort_order', 'published']
 
 function writeValues(input: WorkInput) {
     return [
@@ -137,7 +139,6 @@ function writeValues(input: WorkInput) {
         input.image.src,
         input.image.alt,
         JSON.stringify(input.links),
-        JSON.stringify(input.extraLinks),
         input.sortOrder,
         input.published ? 1 : 0,
     ]
