@@ -72,14 +72,14 @@ export function Component() {
                         ))}
                     </ul>
                 </section>
-                <section className="admin-section admin-storage" aria-labelledby="admin-storage-heading">
+                {/* <section className="admin-section admin-storage" aria-labelledby="admin-storage-heading">
                     <h2 id="admin-storage-heading">images</h2>
                     <p>Uploads no piece uses are removed every day once they're a day old. Run it now:</p>
                     <button className="admin-button" onClick={handleCleanup} disabled={cleanup.pending}>
                         {cleanup.pending ? 'checking…' : 'remove unused images'}
                     </button>
                     {cleanup.message && <p role="status">{cleanup.message}</p>}
-                </section>
+                </section> */}
             </main>
             <Footer />
         </>
